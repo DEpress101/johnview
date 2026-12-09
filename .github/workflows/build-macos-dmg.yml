@@ -58,16 +58,25 @@ jobs:
         run: bash install/macos/build-dmg.sh --no-build
 
       - name: Check the bundle
+        # The runner is Intel, so the arm64 binaries cannot be executed here;
+        # verify their architecture and signature instead of running them.
         run: |
           app="target/macos/JohnView.app"
           test -x "$app/Contents/MacOS/johnview"
           test -x "$app/Contents/Helpers/johnview-cli"
           lipo -archs "$app/Contents/MacOS/johnview" | grep -Fx arm64
-          "$app/Contents/MacOS/johnview" --version
-          dmg="$(find target/macos -maxdepth 1 -type f -name 'OccluView-*-aarch64.dmg' -print -quit)"
+          lipo -archs "$app/Contents/Helpers/johnview-cli" | grep -Fx arm64
+          file "$app/Contents/MacOS/johnview"
+          codesign --verify --deep --strict "$app"
+          test -s "$app/Contents/Resources/johnview.icns"
+          dmg="$(find target/macos -maxdepth 1 -type f -name 'JohnView-*-aarch64.dmg' -print -quit)"
           test -n "$dmg"
           hdiutil verify "$dmg"
           shasum -a 256 "$dmg" | tee "$dmg.sha256"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint /tmp/jv-mnt >/dev/null
+          test -d /tmp/jv-mnt/JohnView.app
+          lipo -archs /tmp/jv-mnt/JohnView.app/Contents/MacOS/johnview | grep -Fx arm64
+          hdiutil detach /tmp/jv-mnt >/dev/null
 
       - name: Upload the disk image
         uses: actions/upload-artifact@v4
