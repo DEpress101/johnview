@@ -21,6 +21,9 @@ jobs:
       - name: Check out the source
         uses: actions/checkout@v4
 
+      - name: Add the arm64 Rust target
+        run: rustup target add aarch64-apple-darwin
+
       - name: Show the host
         # The runner is Intel; the target is aarch64-apple-darwin, and the
         # bundle is verified as arm64 below before upload.
