@@ -21,8 +21,8 @@ if [[ -f "$HOME/.cargo/env" ]]; then
   source "$HOME/.cargo/env"
 fi
 
-if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
-  echo "build-app.sh requires a native Apple Silicon Mac" >&2
+if [[ "$(uname -s)" != Darwin ]]; then
+  echo "build-app.sh requires macOS (any Apple host; the target is always arm64)" >&2
   exit 1
 fi
 if (( build_release )) && ! command -v cargo >/dev/null 2>&1; then
