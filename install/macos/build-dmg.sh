@@ -16,8 +16,8 @@ done
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
-if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
-  echo "build-dmg.sh requires a native Apple Silicon Mac" >&2
+if [[ "$(uname -s)" != Darwin ]]; then
+  echo "build-dmg.sh requires macOS (any Apple host; the target is always arm64)" >&2
   exit 1
 fi
 
