@@ -1,0 +1,9 @@
+name: Queue test macos13
+on:
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: macos-13
+    timeout-minutes: 5
+    steps:
+      - run: uname -m; sw_vers; xcodebuild -version | head -1
