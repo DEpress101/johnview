@@ -1,6 +1,6 @@
 # Measurements and units
 
-OccluView works in millimeters. STL, PLY, OBJ, and OFF do not establish a
+JohnView works in millimeters. STL, PLY, OBJ, and OFF do not establish a
 trusted physical unit, so their numbers are read as millimeters. GLB declares
 meters, but scanner exports also use millimeter numbers. An ambiguous GLB keeps
 its coordinates and carries a persistent unit warning.

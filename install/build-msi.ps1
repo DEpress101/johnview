@@ -16,8 +16,8 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $cargoToml = Join-Path $repoRoot "Cargo.toml"
-$wxsPath = Join-Path $PSScriptRoot "occluview.wxs"
-# Explorer loads the shell extension independently from occluview.exe. Keep
+$wxsPath = Join-Path $PSScriptRoot "johnview.wxs"
+# Explorer loads the shell extension independently from johnview.exe. Keep
 # the release DLL on the last source revision verified in Explorer while the
 # application remains on the current workspace and dependency graph.
 #
@@ -142,22 +142,22 @@ function Resolve-SigningMode {
             return "none"
         }
         "certstore" {
-            if (-not (Test-HasText $env:OCCLUVIEW_SIGN_CERT_SHA1)) {
-                throw "SignMode certstore requires OCCLUVIEW_SIGN_CERT_SHA1."
+            if (-not (Test-HasText $env:JOHNVIEW_SIGN_CERT_SHA1)) {
+                throw "SignMode certstore requires JOHNVIEW_SIGN_CERT_SHA1."
             }
             return "certstore"
         }
         "pfx" {
-            if (-not (Test-HasText $env:OCCLUVIEW_SIGN_PFX_PATH)) {
-                throw "SignMode pfx requires OCCLUVIEW_SIGN_PFX_PATH."
+            if (-not (Test-HasText $env:JOHNVIEW_SIGN_PFX_PATH)) {
+                throw "SignMode pfx requires JOHNVIEW_SIGN_PFX_PATH."
             }
             return "pfx"
         }
         "auto" {
-            if (Test-HasText $env:OCCLUVIEW_SIGN_PFX_PATH) {
+            if (Test-HasText $env:JOHNVIEW_SIGN_PFX_PATH) {
                 return "pfx"
             }
-            if (Test-HasText $env:OCCLUVIEW_SIGN_CERT_SHA1) {
+            if (Test-HasText $env:JOHNVIEW_SIGN_CERT_SHA1) {
                 return "certstore"
             }
             return "none"
@@ -193,20 +193,20 @@ function Sign-WindowsArtifact {
 
     switch ($Mode) {
         "certstore" {
-            $thumbprint = $env:OCCLUVIEW_SIGN_CERT_SHA1
+            $thumbprint = $env:JOHNVIEW_SIGN_CERT_SHA1
             if (-not (Test-HasText $thumbprint)) {
-                throw "OCCLUVIEW_SIGN_CERT_SHA1 is required for certstore signing."
+                throw "JOHNVIEW_SIGN_CERT_SHA1 is required for certstore signing."
             }
             $signArgs += @("/sha1", $thumbprint)
         }
         "pfx" {
-            $pfxPath = $env:OCCLUVIEW_SIGN_PFX_PATH
+            $pfxPath = $env:JOHNVIEW_SIGN_PFX_PATH
             if (-not (Test-HasText $pfxPath) -or -not (Test-Path $pfxPath)) {
-                throw "OCCLUVIEW_SIGN_PFX_PATH does not point to an existing PFX file."
+                throw "JOHNVIEW_SIGN_PFX_PATH does not point to an existing PFX file."
             }
             $signArgs += @("/f", $pfxPath)
-            if (Test-HasText $env:OCCLUVIEW_SIGN_PFX_PASSWORD) {
-                $signArgs += @("/p", $env:OCCLUVIEW_SIGN_PFX_PASSWORD)
+            if (Test-HasText $env:JOHNVIEW_SIGN_PFX_PASSWORD) {
+                $signArgs += @("/p", $env:JOHNVIEW_SIGN_PFX_PASSWORD)
             }
         }
     }
@@ -340,7 +340,7 @@ function Write-DiagnosticManifest {
     )
 
     $manifest = [ordered]@{
-        schema = "occluview-diagnostic-package-v1"
+        schema = "johnview-diagnostic-package-v1"
         version = $Version
         target = $Target
         package = [ordered]@{
@@ -367,7 +367,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 $Version = Assert-MsiProductVersion $Version
 if ([string]::IsNullOrWhiteSpace($TimestampUrl)) {
-    $TimestampUrl = $env:OCCLUVIEW_SIGN_TIMESTAMP_URL
+    $TimestampUrl = $env:JOHNVIEW_SIGN_TIMESTAMP_URL
 }
 if ([string]::IsNullOrWhiteSpace($TimestampUrl)) {
     $TimestampUrl = "http://timestamp.digicert.com"
@@ -384,13 +384,13 @@ $isDiagnosticPackage = $Configuration -eq "diagnostic"
 # never published as a GitHub Release asset; package only remapped PDBs and
 # safe JSONL helpers, never patient data.
 $buildDir = Join-Path $repoRoot (Join-Path "target\$Target" $profileDir)
-$shellDllDestination = Join-Path $buildDir "occluview_shell.dll"
+$shellDllDestination = Join-Path $buildDir "johnview_shell.dll"
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputDir = Join-Path $repoRoot "dist"
 }
 $outputDir = $OutputDir
-$outputName = "OccluView-$Version-$Target"
-$wixObj = Join-Path $outputDir "occluview.wixobj"
+$outputName = "JohnView-$Version-$Target"
+$wixObj = Join-Path $outputDir "johnview.wixobj"
 $msiLeafName = if ($isDiagnosticPackage) { "$outputName-diagnostic.msi" } else { "$outputName.msi" }
 $msiPath = Join-Path $outputDir $msiLeafName
 $diagnosticWixDefine = if ($isDiagnosticPackage) { "-dIncludeDiagnostics=1" } else { "-dIncludeDiagnostics=0" }
@@ -404,7 +404,7 @@ if (-not $SkipBuild) {
     $cargoArgs = @(
         "build",
         "--locked",
-        "-p", "occluview-app",
+        "-p", "johnview-app",
         "--target", $Target
     )
     # The shell DLL builds in its own unwind profile (see Cargo.toml): a
@@ -414,7 +414,7 @@ if (-not $SkipBuild) {
     $shellCargoArgs = @(
         "build",
         "--locked",
-        "-p", "occluview-shell",
+        "-p", "johnview-shell",
         "--target", $Target
     )
     if ($Configuration -eq "release") {
@@ -433,14 +433,14 @@ if (-not $SkipBuild) {
     $rustFlags = @()
     if ($Configuration -in @("release", "diagnostic")) {
         $separator = [string][char]0x1f
-        $rustFlags += "--remap-path-prefix=$repoRoot=occluview"
+        $rustFlags += "--remap-path-prefix=$repoRoot=johnview"
         $normalizedRepoRoot = $repoRoot.Replace("\", "/")
         if ($normalizedRepoRoot -ne $repoRoot) {
-            $rustFlags += "--remap-path-prefix=$normalizedRepoRoot=occluview"
+            $rustFlags += "--remap-path-prefix=$normalizedRepoRoot=johnview"
         }
     }
     if ($Target -like "*-pc-windows-msvc") {
-        # The MSI runs occluview.exe as a custom action.  Link the MSVC CRT
+        # The MSI runs johnview.exe as a custom action.  Link the MSVC CRT
         # statically so a clean workstation never rolls the installation back
         # before the action can report success.
         $rustFlags += @("-C", "target-feature=+crt-static")
@@ -457,7 +457,7 @@ if (-not $SkipBuild) {
     $previousCmakeToolchain = $null
     $previousBaseCmakeToolchain = $null
     if ($Target -like "*-pc-windows-msvc") {
-        $staticCrtToolchain = Join-Path $PSScriptRoot "cmake\\occluview-static-crt.cmake"
+        $staticCrtToolchain = Join-Path $PSScriptRoot "cmake\\johnview-static-crt.cmake"
         if (-not (Test-Path $staticCrtToolchain)) {
             throw "Missing static-CRT CMake toolchain overlay: $staticCrtToolchain"
         }
@@ -466,8 +466,8 @@ if (-not $SkipBuild) {
         # option. Feed it a toolchain overlay before its first project() call
         # so its C++ archives use /MT just like the Rust payload.
         $previousCmakeToolchain = [Environment]::GetEnvironmentVariable("CMAKE_TOOLCHAIN_FILE")
-        $previousBaseCmakeToolchain = [Environment]::GetEnvironmentVariable("OCCLUVIEW_BASE_CMAKE_TOOLCHAIN_FILE")
-        $env:OCCLUVIEW_BASE_CMAKE_TOOLCHAIN_FILE = $previousCmakeToolchain
+        $previousBaseCmakeToolchain = [Environment]::GetEnvironmentVariable("JOHNVIEW_BASE_CMAKE_TOOLCHAIN_FILE")
+        $env:JOHNVIEW_BASE_CMAKE_TOOLCHAIN_FILE = $previousCmakeToolchain
         $env:CMAKE_TOOLCHAIN_FILE = $staticCrtToolchain
 
         # Cargo does not know that CMake's runtime setting changed. Rebuild
@@ -500,7 +500,7 @@ if (-not $SkipBuild) {
             } else {
                 [IO.Path]::GetTempPath()
             }
-            $referenceShellRoot = Join-Path $referenceParent "occluview-preview-shell-$PID"
+            $referenceShellRoot = Join-Path $referenceParent "johnview-preview-shell-$PID"
             if (Test-Path -LiteralPath $referenceShellRoot) {
                 throw "Reference shell worktree path already exists: $referenceShellRoot"
             }
@@ -514,7 +514,7 @@ if (-not $SkipBuild) {
             $referenceShellCargoArgs = @(
                 "build",
                 "--locked",
-                "-p", "occluview-shell",
+                "-p", "johnview-shell",
                 "--target", $Target,
                 "--profile", "release-unwind"
             )
@@ -527,7 +527,7 @@ if (-not $SkipBuild) {
             } finally {
                 Pop-Location
             }
-            $referenceShellDll = Join-Path $referenceShellBuildDir "occluview_shell.dll"
+            $referenceShellDll = Join-Path $referenceShellBuildDir "johnview_shell.dll"
             if (-not (Test-Path -LiteralPath $referenceShellDll -PathType Leaf)) {
                 throw "Pinned preview shell DLL missing after build: $referenceShellDll"
             }
@@ -561,9 +561,9 @@ if (-not $SkipBuild) {
             $env:CMAKE_TOOLCHAIN_FILE = $previousCmakeToolchain
         }
         if ($null -eq $previousBaseCmakeToolchain) {
-            Remove-Item Env:OCCLUVIEW_BASE_CMAKE_TOOLCHAIN_FILE -ErrorAction SilentlyContinue
+            Remove-Item Env:JOHNVIEW_BASE_CMAKE_TOOLCHAIN_FILE -ErrorAction SilentlyContinue
         } else {
-            $env:OCCLUVIEW_BASE_CMAKE_TOOLCHAIN_FILE = $previousBaseCmakeToolchain
+            $env:JOHNVIEW_BASE_CMAKE_TOOLCHAIN_FILE = $previousBaseCmakeToolchain
         }
     }
 }
@@ -571,7 +571,7 @@ if (-not $SkipBuild) {
 # The app and shell use the same profile, so WiX reads both from BuildDir.
 # SkipBuild reuses the artifacts already present there.
 $required = @(
-    (Join-Path $buildDir "occluview.exe"),
+    (Join-Path $buildDir "johnview.exe"),
     $shellDllDestination
 )
 foreach ($path in $required) {
@@ -581,10 +581,10 @@ foreach ($path in $required) {
 }
 $diagnosticContents = @()
 if ($isDiagnosticPackage) {
-    $shellPdbDestination = Join-Path $buildDir "occluview_shell.pdb"
+    $shellPdbDestination = Join-Path $buildDir "johnview_shell.pdb"
 
     $diagnosticRequired = @(
-        (Join-Path $buildDir "occluview.pdb"),
+        (Join-Path $buildDir "johnview.pdb"),
         $shellPdbDestination
     )
     foreach ($path in $diagnosticRequired) {
@@ -593,13 +593,13 @@ if ($isDiagnosticPackage) {
         }
     }
     $diagnosticContents = @(
-        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "occluview.exe") -InstallPath "OccluView/occluview.exe" -Kind "binary"),
-        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "occluview_shell.dll") -InstallPath "OccluView/occluview_shell.dll" -Kind "binary"),
-        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "occluview.pdb") -InstallPath "OccluView/Diagnostics/occluview.pdb" -Kind "symbol"),
-        (Get-DiagnosticManifestEntry -Path $shellPdbDestination -InstallPath "OccluView/Diagnostics/occluview_shell.pdb" -Kind "symbol"),
-        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\Enable-PreviewDiagnostics.ps1") -InstallPath "OccluView/Diagnostics/Enable-PreviewDiagnostics.ps1" -Kind "helper"),
-        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\Collect-PreviewDiagnostics.ps1") -InstallPath "OccluView/Diagnostics/Collect-PreviewDiagnostics.ps1" -Kind "helper"),
-        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\README.txt") -InstallPath "OccluView/Diagnostics/README.txt" -Kind "guide")
+        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "johnview.exe") -InstallPath "JohnView/johnview.exe" -Kind "binary"),
+        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "johnview_shell.dll") -InstallPath "JohnView/johnview_shell.dll" -Kind "binary"),
+        (Get-DiagnosticManifestEntry -Path (Join-Path $buildDir "johnview.pdb") -InstallPath "JohnView/Diagnostics/johnview.pdb" -Kind "symbol"),
+        (Get-DiagnosticManifestEntry -Path $shellPdbDestination -InstallPath "JohnView/Diagnostics/johnview_shell.pdb" -Kind "symbol"),
+        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\Enable-PreviewDiagnostics.ps1") -InstallPath "JohnView/Diagnostics/Enable-PreviewDiagnostics.ps1" -Kind "helper"),
+        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\Collect-PreviewDiagnostics.ps1") -InstallPath "JohnView/Diagnostics/Collect-PreviewDiagnostics.ps1" -Kind "helper"),
+        (Get-DiagnosticManifestEntry -Path (Join-Path $PSScriptRoot "diagnostics\README.txt") -InstallPath "JohnView/Diagnostics/README.txt" -Kind "guide")
     )
 }
 if ($Target -like "*-pc-windows-msvc") {

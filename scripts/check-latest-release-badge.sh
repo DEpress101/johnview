@@ -3,8 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-release_link='href="https://github.com/occlutrace/OccluView/releases/latest"'
-badge_endpoint='https://img.shields.io/github/v/release/occlutrace/OccluView?'
+release_link='href="https://github.com/YOUR-GITHUB-USER/johnview/releases/latest"'
+badge_endpoint='https://img.shields.io/github/v/release/YOUR-GITHUB-USER/johnview?'
 link_count="$(grep -Fc "$release_link" README.md || true)"
 
 if [[ "$link_count" != 1 ]]; then

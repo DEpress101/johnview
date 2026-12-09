@@ -31,43 +31,43 @@ $formatFriendlyNames = @{
     "MeshFile.OFF" = "OFF File"
 }
 $legacyFormatProgIds = @{
-    stl = "OccluView.Mesh.STL"
-    ply = "OccluView.Mesh.PLY"
-    obj = "OccluView.Mesh.OBJ"
-    glb = "OccluView.Mesh.GLB"
+    stl = "JohnView.Mesh.STL"
+    ply = "JohnView.Mesh.PLY"
+    obj = "JohnView.Mesh.OBJ"
+    glb = "JohnView.Mesh.GLB"
 }
 $thumbnailCategory = "{E357FCCD-A995-4576-B01F-234630154E96}"
 $previewCategory = "{8895B1C6-B41F-4C1C-A562-0D564250836F}"
 $shellClsid = "{9F3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3045}"
 $previewClsid = "{9F3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3046}"
 $prevhostAppId = "{6D2B5079-2F0B-48DD-AB7F-97CEC514D30B}"
-$productName = "OccluView 3D Viewer"
-$capabilitiesPath = "HKLM:\Software\OccluTrace\OccluView\Capabilities"
+$productName = "JohnView 3D Viewer"
+$capabilitiesPath = "HKLM:\Software\OccluTrace\JohnView\Capabilities"
 $fileAssociationsPath = "$capabilitiesPath\FileAssociations"
-$applicationsPath = "HKLM:\Software\Classes\Applications\occluview.exe"
+$applicationsPath = "HKLM:\Software\Classes\Applications\johnview.exe"
 $systemFileAssociationsPath = "HKLM:\Software\Classes\SystemFileAssociations"
 $approvedShellExtensionsPath = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved"
 $previewHandlersPath = "HKLM:\Software\Microsoft\Windows\CurrentVersion\PreviewHandlers"
-$installDir = Join-Path ${env:ProgramFiles} "OccluView"
-$appExe = Join-Path $installDir "occluview.exe"
-$shellDll = Join-Path $installDir "occluview_shell.dll"
+$installDir = Join-Path ${env:ProgramFiles} "JohnView"
+$appExe = Join-Path $installDir "johnview.exe"
+$shellDll = Join-Path $installDir "johnview_shell.dll"
 $diagnosticDir = Join-Path $installDir "Diagnostics"
-$diagnosticRegistryPath = "HKCU:\Software\OccluTrace\OccluView\Diagnostics"
+$diagnosticRegistryPath = "HKCU:\Software\OccluTrace\JohnView\Diagnostics"
 $formatIconFiles = @{
-    stl = Join-Path $installDir "occluview-3d.ico"
-    ply = Join-Path $installDir "occluview-3d.ico"
-    obj = Join-Path $installDir "occluview-3d.ico"
-    glb = Join-Path $installDir "occluview-3d.ico"
-    off = Join-Path $installDir "occluview-3d.ico"
+    stl = Join-Path $installDir "johnview-3d.ico"
+    ply = Join-Path $installDir "johnview-3d.ico"
+    obj = Join-Path $installDir "johnview-3d.ico"
+    glb = Join-Path $installDir "johnview-3d.ico"
+    off = Join-Path $installDir "johnview-3d.ico"
 }
 $formatDefaultIcons = @{
-    stl = Join-Path $installDir "occluview-3d.ico"
-    ply = Join-Path $installDir "occluview-3d.ico"
-    obj = Join-Path $installDir "occluview-3d.ico"
-    glb = Join-Path $installDir "occluview-3d.ico"
-    off = Join-Path $installDir "occluview-3d.ico"
+    stl = Join-Path $installDir "johnview-3d.ico"
+    ply = Join-Path $installDir "johnview-3d.ico"
+    obj = Join-Path $installDir "johnview-3d.ico"
+    glb = Join-Path $installDir "johnview-3d.ico"
+    off = Join-Path $installDir "johnview-3d.ico"
 }
-$startMenuDir = Join-Path ${env:ProgramData} "Microsoft\Windows\Start Menu\Programs\OccluView"
+$startMenuDir = Join-Path ${env:ProgramData} "Microsoft\Windows\Start Menu\Programs\JohnView"
 
 function Resolve-MsiPath {
     param([string]$Path)
@@ -119,7 +119,7 @@ function Invoke-MsiExecExpectFailure {
 
 function Start-ActivePreviewHost {
     $readyMarker = "PREVIEW_HOLD_READY"
-    $workDir = Join-Path $env:TEMP ("occluview-preview-upgrade-" + [guid]::NewGuid().ToString("N"))
+    $workDir = Join-Path $env:TEMP ("johnview-preview-upgrade-" + [guid]::NewGuid().ToString("N"))
     $stdoutPath = Join-Path $workDir "preview.stdout.log"
     $stderrPath = Join-Path $workDir "preview.stderr.log"
     $process = $null
@@ -292,8 +292,8 @@ function Assert-DiagnosticSwitchUnchanged {
 
 function Assert-DiagnosticPayload {
     foreach ($path in @(
-        (Join-Path $diagnosticDir "occluview.pdb"),
-        (Join-Path $diagnosticDir "occluview_shell.pdb"),
+        (Join-Path $diagnosticDir "johnview.pdb"),
+        (Join-Path $diagnosticDir "johnview_shell.pdb"),
         (Join-Path $diagnosticDir "Enable-PreviewDiagnostics.ps1"),
         (Join-Path $diagnosticDir "Collect-PreviewDiagnostics.ps1"),
         (Join-Path $diagnosticDir "README.txt")
@@ -334,7 +334,7 @@ function Find-InstalledProductCodes {
 function Assert-OneInstalledProduct {
     $codes = @(Find-InstalledProductCodes)
     if ($codes.Count -ne 1) {
-        throw "Expected exactly one installed OccluView product, found $($codes.Count): $($codes -join ', ')"
+        throw "Expected exactly one installed JohnView product, found $($codes.Count): $($codes -join ', ')"
     }
     return $codes[0]
 }
@@ -342,7 +342,7 @@ function Assert-OneInstalledProduct {
 function Assert-NoInstalledProducts {
     $codes = @(Find-InstalledProductCodes)
     if ($codes.Count -ne 0) {
-        throw "Expected OccluView MSI product registration to be gone, found $($codes.Count): $($codes -join ', ')"
+        throw "Expected JohnView MSI product registration to be gone, found $($codes.Count): $($codes -join ', ')"
     }
 }
 
@@ -353,38 +353,38 @@ function Assert-InstalledExecutableStarts {
     # an exit code instead of being mistaken for a successful MSI.
     $process = Start-Process -FilePath $appExe -ArgumentList @("--version") -Wait -PassThru
     if ($process.ExitCode -ne 0) {
-        throw "Installed OccluView executable failed its --version smoke with exit code $($process.ExitCode)."
+        throw "Installed JohnView executable failed its --version smoke with exit code $($process.ExitCode)."
     }
 }
 
 function Assert-InstalledRegistry {
     Assert-PathExists $appExe
     Assert-PathExists $shellDll
-    Assert-PathAbsent (Join-Path $installDir "occluview-cli.exe")
+    Assert-PathAbsent (Join-Path $installDir "johnview-cli.exe")
     Assert-PathExists (Join-Path $installDir "LICENSE")
     Assert-PathExists (Join-Path $installDir "NOTICE")
     Assert-PathExists (Join-Path $installDir "THIRD-PARTY-NOTICES.md")
     Assert-PathExists (Join-Path $startMenuDir "$productName.lnk")
 
-    Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$shellClsid") "OccluView Thumbnail Provider" "CLSID friendly name"
+    Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$shellClsid") "JohnView Thumbnail Provider" "CLSID friendly name"
     Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$shellClsid\InprocServer32") $shellDll "CLSID InprocServer32"
     Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\Classes\CLSID\$shellClsid\InprocServer32" "ThreadingModel") "Apartment" "CLSID threading model"
-    Assert-Equals (Get-RegistryNamedValue $approvedShellExtensionsPath $shellClsid) "OccluView Thumbnail Provider" "approved shell extension"
-    Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$previewClsid") "OccluView Preview Handler" "preview CLSID friendly name"
+    Assert-Equals (Get-RegistryNamedValue $approvedShellExtensionsPath $shellClsid) "JohnView Thumbnail Provider" "approved shell extension"
+    Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$previewClsid") "JohnView Preview Handler" "preview CLSID friendly name"
     Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\Classes\CLSID\$previewClsid" "AppID") $prevhostAppId "preview CLSID AppID"
     Assert-RegistryNamedValueAbsent "HKLM:\Software\Classes\CLSID\$previewClsid" "DisableLowILProcessIsolation" "preview low-integrity isolation override"
     Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\CLSID\$previewClsid\InprocServer32") $shellDll "preview CLSID InprocServer32"
     Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\Classes\CLSID\$previewClsid\InprocServer32" "ThreadingModel") "Apartment" "preview CLSID threading model"
-    Assert-Equals (Get-RegistryNamedValue $approvedShellExtensionsPath $previewClsid) "OccluView Preview Handler" "approved preview shell extension"
-    Assert-Equals (Get-RegistryNamedValue $previewHandlersPath $previewClsid) "OccluView Preview Handler" "PreviewHandlers entry"
-    Assert-PathAbsent "HKLM:\Software\Classes\OccluView.Mesh"
+    Assert-Equals (Get-RegistryNamedValue $approvedShellExtensionsPath $previewClsid) "JohnView Preview Handler" "approved preview shell extension"
+    Assert-Equals (Get-RegistryNamedValue $previewHandlersPath $previewClsid) "JohnView Preview Handler" "PreviewHandlers entry"
+    Assert-PathAbsent "HKLM:\Software\Classes\JohnView.Mesh"
     foreach ($legacyProgid in $legacyFormatProgIds.Values) {
         Assert-PathAbsent "HKLM:\Software\Classes\$legacyProgid"
     }
     Assert-Equals (Get-RegistryDefault $applicationsPath) $productName "Applications friendly name"
     Assert-Equals (Get-RegistryNamedValue $applicationsPath "FriendlyAppName") $productName "Applications FriendlyAppName"
     Assert-Equals (Get-RegistryDefault "$applicationsPath\shell\open\command") "`"$appExe`" `"%1`"" "Applications open command"
-    Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\RegisteredApplications" "OccluView") "Software\OccluTrace\OccluView\Capabilities" "RegisteredApplications entry"
+    Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\RegisteredApplications" "JohnView") "Software\OccluTrace\JohnView\Capabilities" "RegisteredApplications entry"
     Assert-Equals (Get-RegistryNamedValue $capabilitiesPath "ApplicationName") $productName "Capabilities ApplicationName"
     Assert-Equals (Get-RegistryNamedValue $capabilitiesPath "ApplicationIcon") "$appExe,0" "Capabilities ApplicationIcon"
 
@@ -424,9 +424,9 @@ function Assert-InstalledRegistry {
             throw "Extension .$ext is in neither the owned nor the offered-only list."
         }
         # Offered on every supported extension: this is how a user reaches
-        # OccluView deliberately, and it takes nothing away from anyone.
+        # JohnView deliberately, and it takes nothing away from anyone.
         Assert-Equals (Get-RegistryNamedValue "HKLM:\Software\Classes\.$ext\OpenWithProgids" $progid) "" ".$ext OpenWithProgids"
-        Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\.$ext\OpenWithList\occluview.exe") "" ".$ext OpenWithList"
+        Assert-Equals (Get-RegistryDefault "HKLM:\Software\Classes\.$ext\OpenWithList\johnview.exe") "" ".$ext OpenWithList"
         Assert-Equals (Get-RegistryNamedValue "$applicationsPath\SupportedTypes" ".$ext") "" ".$ext Applications SupportedTypes"
         Assert-Equals (Get-RegistryNamedValue $fileAssociationsPath ".$ext") $progid ".$ext Capabilities FileAssociations"
     }
@@ -458,7 +458,7 @@ function Assert-UninstalledRegistry {
     Assert-PathAbsent $startMenuDir
     Assert-PathAbsent "HKLM:\Software\Classes\CLSID\$shellClsid"
     Assert-PathAbsent "HKLM:\Software\Classes\CLSID\$previewClsid"
-    Assert-PathAbsent "HKLM:\Software\Classes\OccluView.Mesh"
+    Assert-PathAbsent "HKLM:\Software\Classes\JohnView.Mesh"
     foreach ($legacyProgid in $legacyFormatProgIds.Values) {
         Assert-PathAbsent "HKLM:\Software\Classes\$legacyProgid"
     }
@@ -472,8 +472,8 @@ function Assert-UninstalledRegistry {
     Assert-RegistryNamedValueAbsent $approvedShellExtensionsPath $shellClsid "approved shell extension"
     Assert-RegistryNamedValueAbsent $approvedShellExtensionsPath $previewClsid "approved preview shell extension"
     Assert-RegistryNamedValueAbsent $previewHandlersPath $previewClsid "PreviewHandlers entry"
-    Assert-RegistryNamedValueAbsent "HKLM:\Software\RegisteredApplications" "OccluView" "RegisteredApplications entry"
-    Assert-PathAbsent "HKLM:\Software\OccluTrace\OccluView"
+    Assert-RegistryNamedValueAbsent "HKLM:\Software\RegisteredApplications" "JohnView" "RegisteredApplications entry"
+    Assert-PathAbsent "HKLM:\Software\OccluTrace\JohnView"
 
     foreach ($ext in $supportedExtensions) {
         $progid = $formatProgIds[$ext]
@@ -490,7 +490,7 @@ function Assert-UninstalledRegistry {
                 throw "Uninstall left $progid under .$ext OpenWithProgids."
             }
         }
-        Assert-PathAbsent "HKLM:\Software\Classes\.$ext\OpenWithList\occluview.exe"
+        Assert-PathAbsent "HKLM:\Software\Classes\.$ext\OpenWithList\johnview.exe"
     }
 }
 
@@ -510,11 +510,11 @@ $resolvedDowngradeMsi = if ([string]::IsNullOrWhiteSpace($DowngradeMsiPath)) {
 } else {
     (Resolve-Path $DowngradeMsiPath).Path
 }
-$installLog = Join-Path $env:TEMP "occluview-msi-install.log"
-$legacyInstallLog = Join-Path $env:TEMP "occluview-msi-legacy-install.log"
-$upgradeLog = Join-Path $env:TEMP "occluview-msi-upgrade.log"
-$downgradeLog = Join-Path $env:TEMP "occluview-msi-downgrade.log"
-$uninstallLog = Join-Path $env:TEMP "occluview-msi-uninstall.log"
+$installLog = Join-Path $env:TEMP "johnview-msi-install.log"
+$legacyInstallLog = Join-Path $env:TEMP "johnview-msi-legacy-install.log"
+$upgradeLog = Join-Path $env:TEMP "johnview-msi-upgrade.log"
+$downgradeLog = Join-Path $env:TEMP "johnview-msi-downgrade.log"
+$uninstallLog = Join-Path $env:TEMP "johnview-msi-uninstall.log"
 $diagnosticSwitchBefore = if ($Diagnostic) { Get-DiagnosticSwitchState } else { $null }
 $legacyProductCode = $null
 try {

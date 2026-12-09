@@ -1,0 +1,30 @@
+# johnview-mesh-edit — mesh editing: the product-neutral geometry kernel, the
+# adapter that runs it on `johnview-core` meshes, and the optional native CSG
+# fallback.
+# Layering: depends on johnview-core (rank 1); the `robust` module owns the
+# native Manifold dependency directly behind the `robust-csg` feature.
+[package]
+name = "johnview-mesh-edit"
+description = "Mesh editing for JohnView: a product-neutral geometry kernel plus the adapter that runs it on core meshes."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+robust-csg = ["dep:manifold-csg"]
+
+[lints]
+workspace = true
+
+[dependencies]
+earcutr = { workspace = true }
+glam = { workspace = true }
+johnview-core = { workspace = true }
+johnview-geometry = { workspace = true }
+manifold-csg = { workspace = true, optional = true }
+thiserror = { workspace = true }

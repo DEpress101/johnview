@@ -26,7 +26,7 @@ msrv = "1.98"
 # Allow certain words in identifiers that clippy's `doc_markdown` flags
 # incorrectly for our domain.
 doc-valid-idents = [
-    "OccluView",
+    "JohnView",
     "OccluTrace",
     "WebGPU",
     "OpenXR",

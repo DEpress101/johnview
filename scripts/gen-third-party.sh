@@ -83,7 +83,7 @@ grep -q "UBUNTU FONT LICENCE" THIRD-PARTY-NOTICES.md || {
   echo "Ubuntu font licence text missing from THIRD-PARTY-NOTICES.md" >&2
   exit 1
 }
-if grep -q "^- occluview" THIRD-PARTY-NOTICES.md; then
+if grep -q "^- johnview" THIRD-PARTY-NOTICES.md; then
   echo "first-party crate leaked into THIRD-PARTY-NOTICES.md" >&2
   exit 1
 fi

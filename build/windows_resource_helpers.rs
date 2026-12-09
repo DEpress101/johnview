@@ -1,6 +1,6 @@
 // Helpers shared by the three Windows build scripts that embed VERSIONINFO.
 //
-// `occluview-app`, `occluview-cli` and `occluview-shell` each describe a different
+// `johnview-app`, `johnview-cli` and `johnview-shell` each describe a different
 // binary — a GUI executable, a console executable and a DLL say different things
 // on their Properties pages — but locating the SDK's `rc.exe`, walking the SDK
 // directories and parsing the crate version into a `FILEVERSION` tuple are the

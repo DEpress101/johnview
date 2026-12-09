@@ -2,5 +2,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    let _ = occluview_formats::ply::read(data);
+    let _ = johnview_formats::ply::read(data);
 });

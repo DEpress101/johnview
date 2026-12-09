@@ -1,5 +1,5 @@
 [package]
-name = "occluview-fuzz"
+name = "johnview-fuzz"
 version = "0.1.0"
 edition = "2021"
 # Excluded from the workspace (see the root manifest), so the license cannot
@@ -13,7 +13,7 @@ publish = false
 cargo-fuzz = true
 
 [dependencies]
-occluview-formats = { path = "../crates/occluview-formats" }
+johnview-formats = { path = "../crates/johnview-formats" }
 libfuzzer-sys = "0.4.13"
 
 # Every target is declared. cargo does NOT auto-discover binaries under

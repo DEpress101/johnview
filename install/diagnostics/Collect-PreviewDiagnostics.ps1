@@ -9,14 +9,14 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 # No elevation is needed. The LocalLow log contains fixed enums only; the
-# snapshot below queries only OccluView's fixed registration identities.
+# snapshot below queries only JohnView's fixed registration identities.
 $localLow = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)) "AppData\LocalLow"
-$diagnosticDirectory = Join-Path $localLow "OccluView\diagnostics"
+$diagnosticDirectory = Join-Path $localLow "JohnView\diagnostics"
 $eventLog = Join-Path $diagnosticDirectory "shell-events.jsonl"
 $legacyLog = Join-Path $diagnosticDirectory "preview-failures.jsonl"
 $availableLogs = @($eventLog, $legacyLog) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
 if ($availableLogs.Count -eq 0) {
-    throw "No OccluView shell diagnostic log was found for the current user."
+    throw "No JohnView shell diagnostic log was found for the current user."
 }
 
 $thumbnailClsid = "{9F3A1B2C-4D5E-4F60-8A7B-9C0D1E2F3045}"
@@ -27,8 +27,8 @@ $extensions = @(".stl", ".ply", ".obj", ".glb")
 
 New-Item -ItemType Directory -Path $DestinationDirectory -Force | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$staging = Join-Path ([IO.Path]::GetTempPath()) "occluview-shell-diagnostics-$stamp"
-$archive = Join-Path $DestinationDirectory "OccluView-shell-diagnostics-$stamp.zip"
+$staging = Join-Path ([IO.Path]::GetTempPath()) "johnview-shell-diagnostics-$stamp"
+$archive = Join-Path $DestinationDirectory "JohnView-shell-diagnostics-$stamp.zip"
 
 function Add-RegistryQuery {
     param(
@@ -85,4 +85,4 @@ try {
     Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "Collected OccluView shell diagnostics: $archive"
+Write-Host "Collected JohnView shell diagnostics: $archive"

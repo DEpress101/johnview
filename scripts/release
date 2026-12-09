@@ -8,7 +8,7 @@ if [[ "${1:-}" != handoff || "$#" -gt 2 || ( "$#" -eq 2 && "${2:-}" != --resume 
   exit 2
 fi
 
-release_repo=occlutrace/OccluView
+release_repo=YOUR-GITHUB-USER/johnview
 release_version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
 release_tag="v$release_version"
 release_sha="$(git rev-parse HEAD)"
@@ -30,7 +30,7 @@ fi
 # The workflow builds on hosted runners and publishes its signed update
 # manifest. No local build, test, or browser prerequisite is introduced here.
 gh workflow enable package-msi.yml --repo "$release_repo"
-git tag -a "$release_tag" "$release_sha" -m "OccluView $release_version"
+git tag -a "$release_tag" "$release_sha" -m "JohnView $release_version"
 git push origin "refs/tags/$release_tag"
 printf 'Handed off %s (%s) to https://github.com/%s/actions/workflows/package-msi.yml\n' \
   "$release_tag" "$release_sha" "$release_repo"

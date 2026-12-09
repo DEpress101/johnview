@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "$#" -eq 0 ]]; then
-  echo "usage: $0 path/to/occluview_VERSION_ARCH.deb [...]" >&2
+  echo "usage: $0 path/to/johnview_VERSION_ARCH.deb [...]" >&2
   exit 2
 fi
 
@@ -66,7 +66,7 @@ for deb in "$@"; do
   dpkg-deb --control "$deb" "$control"
   dpkg-deb -x "$deb" "$root"
 
-  grep -F "Package: occluview" "$control/control" >/dev/null
+  grep -F "Package: johnview" "$control/control" >/dev/null
   grep -F "Maintainer: Dental Cloud Technologies" "$control/control" >/dev/null
   grep -F "Architecture:" "$control/control" >/dev/null
   grep -F "Version:" "$control/control" >/dev/null
@@ -85,68 +85,68 @@ for deb in "$@"; do
   grep -F "update-mime-database" "$control/postrm" >/dev/null
   grep -F "gtk-update-icon-cache" "$control/postrm" >/dev/null
 
-  require_executable "$root" "usr/bin/occluview"
-  require_executable "$root" "usr/bin/occluview-cli"
-  require_path "$root" "usr/share/applications/ai.occlutrace.OccluView.desktop"
-  require_path "$root" "usr/share/metainfo/ai.occlutrace.OccluView.metainfo.xml"
-  require_path "$root" "usr/share/mime/packages/occluview-mime.xml"
-  require_path "$root" "usr/share/thumbnailers/ai.occlutrace.OccluView.thumbnailer"
+  require_executable "$root" "usr/bin/johnview"
+  require_executable "$root" "usr/bin/johnview-cli"
+  require_path "$root" "usr/share/applications/ai.johnview.JohnView.desktop"
+  require_path "$root" "usr/share/metainfo/ai.johnview.JohnView.metainfo.xml"
+  require_path "$root" "usr/share/mime/packages/johnview-mime.xml"
+  require_path "$root" "usr/share/thumbnailers/ai.johnview.JohnView.thumbnailer"
   for icon_size in 16 22 24 32 48 64 128 256 512; do
-    require_path "$root" "usr/share/icons/hicolor/${icon_size}x${icon_size}/apps/occluview.png"
+    require_path "$root" "usr/share/icons/hicolor/${icon_size}x${icon_size}/apps/johnview.png"
   done
   require_path "$root" "usr/share/icons/hicolor/scalable/mimetypes/model-stl.svg"
   require_path "$root" "usr/share/icons/hicolor/scalable/mimetypes/model-obj.svg"
   require_path "$root" "usr/share/icons/hicolor/scalable/mimetypes/model-gltf-binary.svg"
   require_path "$root" "usr/share/icons/hicolor/scalable/mimetypes/application-x-ply.svg"
   require_path "$root" \
-  require_path "$root" "usr/share/doc/occluview/README.md"
-  require_path "$root" "usr/share/doc/occluview/copyright"
-  require_path "$root" "usr/share/doc/occluview/changelog.gz"
-  require_path "$root" "usr/share/man/man1/occluview.1.gz"
-  require_path "$root" "usr/share/man/man1/occluview-cli.1.gz"
-  require_path "$root" "usr/share/doc/occluview/NOTICE"
-  require_path "$root" "usr/share/doc/occluview/THIRD-PARTY-NOTICES.md"
-  require_path "$root" "usr/share/doc/occluview/THIRD-PARTY-NOTICES-NATIVE.md"
+  require_path "$root" "usr/share/doc/johnview/README.md"
+  require_path "$root" "usr/share/doc/johnview/copyright"
+  require_path "$root" "usr/share/doc/johnview/changelog.gz"
+  require_path "$root" "usr/share/man/man1/johnview.1.gz"
+  require_path "$root" "usr/share/man/man1/johnview-cli.1.gz"
+  require_path "$root" "usr/share/doc/johnview/NOTICE"
+  require_path "$root" "usr/share/doc/johnview/THIRD-PARTY-NOTICES.md"
+  require_path "$root" "usr/share/doc/johnview/THIRD-PARTY-NOTICES-NATIVE.md"
 
-  gzip -t "$root/usr/share/doc/occluview/changelog.gz"
-  gzip -t "$root/usr/share/man/man1/occluview.1.gz"
-  gzip -t "$root/usr/share/man/man1/occluview-cli.1.gz"
-  grep -F "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/" "$root/usr/share/doc/occluview/copyright" >/dev/null
-  grep -F "/usr/share/common-licenses/Apache-2.0" "$root/usr/share/doc/occluview/copyright" >/dev/null
-  grep -F "THIRD-PARTY-NOTICES.md" "$root/usr/share/doc/occluview/copyright" >/dev/null
-  grep -F "SIL OPEN FONT LICENSE" "$root/usr/share/doc/occluview/THIRD-PARTY-NOTICES.md" >/dev/null
+  gzip -t "$root/usr/share/doc/johnview/changelog.gz"
+  gzip -t "$root/usr/share/man/man1/johnview.1.gz"
+  gzip -t "$root/usr/share/man/man1/johnview-cli.1.gz"
+  grep -F "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/" "$root/usr/share/doc/johnview/copyright" >/dev/null
+  grep -F "/usr/share/common-licenses/Apache-2.0" "$root/usr/share/doc/johnview/copyright" >/dev/null
+  grep -F "THIRD-PARTY-NOTICES.md" "$root/usr/share/doc/johnview/copyright" >/dev/null
+  grep -F "SIL OPEN FONT LICENSE" "$root/usr/share/doc/johnview/THIRD-PARTY-NOTICES.md" >/dev/null
   # Verify notices for statically linked native components.
   for native in Manifold oneTBB Clipper2; do
-    grep -F "$native" "$root/usr/share/doc/occluview/THIRD-PARTY-NOTICES-NATIVE.md" >/dev/null
+    grep -F "$native" "$root/usr/share/doc/johnview/THIRD-PARTY-NOTICES-NATIVE.md" >/dev/null
   done
 
-  grep -F "Exec=occluview %F" "$root/usr/share/applications/ai.occlutrace.OccluView.desktop" >/dev/null
-  grep -F "MimeType=model/stl;model/obj;model/gltf-binary;" "$root/usr/share/applications/ai.occlutrace.OccluView.desktop" >/dev/null
-  grep -F "Exec=occluview-cli thumbnail %i -o %o --size %s" "$root/usr/share/thumbnailers/ai.occlutrace.OccluView.thumbnailer" >/dev/null
-  grep -F "MimeType=model/stl;model/obj;model/gltf-binary;" "$root/usr/share/thumbnailers/ai.occlutrace.OccluView.thumbnailer" >/dev/null
+  grep -F "Exec=johnview %F" "$root/usr/share/applications/ai.johnview.JohnView.desktop" >/dev/null
+  grep -F "MimeType=model/stl;model/obj;model/gltf-binary;" "$root/usr/share/applications/ai.johnview.JohnView.desktop" >/dev/null
+  grep -F "Exec=johnview-cli thumbnail %i -o %o --size %s" "$root/usr/share/thumbnailers/ai.johnview.JohnView.thumbnailer" >/dev/null
+  grep -F "MimeType=model/stl;model/obj;model/gltf-binary;" "$root/usr/share/thumbnailers/ai.johnview.JohnView.thumbnailer" >/dev/null
 
   if command -v desktop-file-validate >/dev/null 2>&1; then
-    desktop-file-validate "$root/usr/share/applications/ai.occlutrace.OccluView.desktop"
+    desktop-file-validate "$root/usr/share/applications/ai.johnview.JohnView.desktop"
   else
     echo "desktop-file-validate not found; skipping desktop entry validation"
   fi
 
   if command -v appstreamcli >/dev/null 2>&1; then
-    appstreamcli validate --no-net "$root/usr/share/metainfo/ai.occlutrace.OccluView.metainfo.xml"
+    appstreamcli validate --no-net "$root/usr/share/metainfo/ai.johnview.JohnView.metainfo.xml"
   else
     echo "appstreamcli not found; skipping AppStream validation"
   fi
 
   if command -v xmllint >/dev/null 2>&1; then
     xmllint --noout \
-      "$root/usr/share/mime/packages/occluview-mime.xml" \
-      "$root/usr/share/metainfo/ai.occlutrace.OccluView.metainfo.xml"
+      "$root/usr/share/mime/packages/johnview-mime.xml" \
+      "$root/usr/share/metainfo/ai.johnview.JohnView.metainfo.xml"
   else
     echo "xmllint not found; skipping XML validation"
   fi
 
-  check_ldd "$root/usr/bin/occluview" "$tmp/occluview.ldd"
-  check_ldd "$root/usr/bin/occluview-cli" "$tmp/occluview-cli.ldd"
+  check_ldd "$root/usr/bin/johnview" "$tmp/johnview.ldd"
+  check_ldd "$root/usr/bin/johnview-cli" "$tmp/johnview-cli.ldd"
 
   # ldd cannot see wgpu/winit libraries loaded with dlopen. Exercise the
   # installed binary's no-window diagnostics path so loader/device failures
@@ -155,7 +155,7 @@ for deb in "$@"; do
   # command may report an empty adapter list on a headless CI host.
   runtime_state="$tmp/runtime-state"
   mkdir -p "$runtime_state"
-  if ! env XDG_STATE_HOME="$runtime_state" "$root/usr/bin/occluview" --diagnostics \
+  if ! env XDG_STATE_HOME="$runtime_state" "$root/usr/bin/johnview" --diagnostics \
     >"$tmp/diagnostics.stdout" 2>"$tmp/diagnostics.stderr"; then
     cat "$tmp/diagnostics.stderr" >&2
     echo "installed graphics diagnostics failed for $deb" >&2

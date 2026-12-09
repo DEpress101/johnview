@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=johnview-cli
+Exec=johnview-cli thumbnail %i -o %o --size %s
+MimeType=model/stl;model/obj;model/gltf-binary;application/x-ply;application/x-off;

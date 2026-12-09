@@ -28,22 +28,22 @@ expected.
 
 The workspace contains these crates:
 
-- `occluview-geometry` — Shared geometry constants, pure math, and triangle-surface queries; the bottom leaf, importing no other workspace crate.
-- `occluview-i18n` — Fluent catalogs and locale resolution shared by the app and the shell.
-- `occluview-update` — Signed update-manifest checks; the only crate carrying HTTP and signature verification.
-- `occluview-sculpt` — Surface sculpting kernel with its own `parallel` feature.
-- `occluview-core` — Pure data model: math, units, mesh, scene and camera, with no I/O, GPU or platform code.
-- `occluview-mesh-edit` — Product-neutral mesh-editing kernel plus the adapter to core meshes; the `robust` module owns the optional native CSG fallback (feature `robust-csg`).
-- `occluview-align` — Scan registration and signed deviation metrology.
-- `occluview-contact` — Occlusal contact metrology and the clinical colour law.
-- `occluview-formats` — Import and export readers and writers for the supported scan formats.
-- `occluview-render` — wgpu renderer for the live viewer and the offscreen thumbnail path.
-- `occluview-thumbnail` — Platform-neutral thumbnail loading, rendering and fallback.
-- `occluview-shell` — Windows COM shell extension: Explorer thumbnails and the preview pane.
-- `occluview-app` — Desktop viewer binary (`occluview`), built with egui and wgpu.
-- `occluview-cli` — Headless `occluview-cli` helper.
+- `johnview-geometry` — Shared geometry constants, pure math, and triangle-surface queries; the bottom leaf, importing no other workspace crate.
+- `johnview-i18n` — Fluent catalogs and locale resolution shared by the app and the shell.
+- `johnview-update` — Signed update-manifest checks; the only crate carrying HTTP and signature verification.
+- `johnview-sculpt` — Surface sculpting kernel with its own `parallel` feature.
+- `johnview-core` — Pure data model: math, units, mesh, scene and camera, with no I/O, GPU or platform code.
+- `johnview-mesh-edit` — Product-neutral mesh-editing kernel plus the adapter to core meshes; the `robust` module owns the optional native CSG fallback (feature `robust-csg`).
+- `johnview-align` — Scan registration and signed deviation metrology.
+- `johnview-contact` — Occlusal contact metrology and the clinical colour law.
+- `johnview-formats` — Import and export readers and writers for the supported scan formats.
+- `johnview-render` — wgpu renderer for the live viewer and the offscreen thumbnail path.
+- `johnview-thumbnail` — Platform-neutral thumbnail loading, rendering and fallback.
+- `johnview-shell` — Windows COM shell extension: Explorer thumbnails and the preview pane.
+- `johnview-app` — Desktop viewer binary (`johnview`), built with egui and wgpu.
+- `johnview-cli` — Headless `johnview-cli` helper.
 
-New crate names follow `occluview-<noun>`; do not introduce names ending in `-kernel`, `-math`, `-core`, `-index`, `-csg`, `-query`, or `-session`.
+New crate names follow `johnview-<noun>`; do not introduce names ending in `-kernel`, `-math`, `-core`, `-index`, `-csg`, `-query`, or `-session`.
 An optional part of a crate belongs in a module behind a Cargo feature, not in a new crate.
 A new crate needs a reason and an entry in the workspace list above. Crate
 boundaries are reviewed from the manifests; no repository-contract test
@@ -124,7 +124,7 @@ measurement.
 
 GPU tests without an available adapter report
 `SKIPPED (no GPU adapter): <test name>` and return. Setting
-`OCCLUVIEW_REQUIRE_GPU_TESTS=1` makes the shared test helper panic instead, so
+`JOHNVIEW_REQUIRE_GPU_TESTS=1` makes the shared test helper panic instead, so
 a CI lane that promises GPU coverage cannot pass vacuously.
 
 The workspace test list is the baseline. Refresh it before deleting or
@@ -167,7 +167,7 @@ platform keys are a stable contract. Add a field when a release needs one —
 older clients ignore what they do not know — but do not rename, remove, or
 repurpose one without bumping the `schema` the reader checks.
 `scripts/write-latest-json.py` writes the manifest and must agree with the
-platform keys in `crates/occluview-update`; the installers it names are the
+platform keys in `crates/johnview-update`; the installers it names are the
 Windows MSI and Linux `.deb`. A notarized macOS `.pkg` is included only when
 that package is explicitly requested.
 
@@ -188,11 +188,11 @@ the exact source commit being packaged. It stages and checks the release assets
 as an unpublished draft before publishing. A failed upload remains a draft
 until that same source can be retried.
 
-The MSI builds `occluview_shell.dll` from the revision in
+The MSI builds `johnview_shell.dll` from the revision in
 `install/shell-pin.json` while the viewer builds from the tagged tree. Explorer
 loads this DLL in its own process, so its pin names a revision exercised through
 thumbnails, interactive preview, file association, and uninstall on Windows.
 `scripts/report-shell-pin.sh` records that revision and any linked-crate changes
-in `dist/occluview-shell-revision.json`. Move the pin when a new shell revision
+in `dist/johnview-shell-revision.json`. Move the pin when a new shell revision
 has been reviewed and used in Explorer; include parser, rendering, and COM
 fixes rather than leaving them behind in the viewer.

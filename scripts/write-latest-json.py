@@ -2,7 +2,7 @@
 """Write ``dist/latest.json``, the signed update manifest.
 
 The manifest shape is a contract with installed copies: the reader in
-``crates/occluview-update`` deserialises these fields and matches the platform
+``crates/johnview-update`` deserialises these fields and matches the platform
 keys. Adding a field is safe -- older clients ignore what they do not know --
 but changing an existing field's meaning must bump ``SCHEMA`` on both sides.
 """
@@ -13,7 +13,7 @@ import argparse
 import json
 from pathlib import Path
 
-# Keep in step with MANIFEST_SCHEMA in crates/occluview-update/src/lib.rs.
+# Keep in step with MANIFEST_SCHEMA in crates/johnview-update/src/lib.rs.
 SCHEMA = 1
 
 WINDOWS_PLATFORM = "windows-x86_64"
@@ -58,7 +58,7 @@ def platform_entry(
 
 def main() -> int:
     args = parse_args()
-    release_url = f"https://github.com/occlutrace/OccluView/releases/download/{args.tag}"
+    release_url = f"https://github.com/YOUR-GITHUB-USER/johnview/releases/download/{args.tag}"
     platforms = {
         WINDOWS_PLATFORM: platform_entry(
             release_url,
@@ -83,7 +83,7 @@ def main() -> int:
     manifest = {
         "schema": SCHEMA,
         "version": args.version,
-        "notes": f"OccluView {args.tag} \u2014 see the GitHub release for details.",
+        "notes": f"JohnView {args.tag} \u2014 see the GitHub release for details.",
         "platforms": platforms,
     }
     output = Path(args.output)

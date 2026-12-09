@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Report which shell source the next release will ship.
 #
-# The release MSI builds occluview_shell.dll from a pinned revision while the
+# The release MSI builds johnview_shell.dll from a pinned revision while the
 # viewer builds from the current tree. That is deliberate (Explorer loads the
 # DLL in its own process), and it is exactly the kind of deliberate exception
 # that turns into a silent divergence: the pin lives in a build script, and the
@@ -30,7 +30,7 @@ fi
 # Line-based reads are fragile here: on a Windows runner Python's text mode
 # writes CRLF, and command substitution drops the newline but keeps the
 # carriage return. A revision left as `<sha>\r` makes `git cat-file -e` fail and
-# aborts the script; a crate left as `occluview-shell\r` is a pathspec matching
+# aborts the script; a crate left as `johnview-shell\r` is a pathspec matching
 # nothing, so the delta silently collapses to whichever names happened to
 # survive and the reviewer is shown less work than there is. A NUL delimiter
 # cannot appear in any of these values, so the field boundaries survive any
@@ -90,7 +90,7 @@ fi
 
 # Commits that touched a crate the shell links. This is the list a backport has
 # to consider, and the number a reviewer should see before approving a release.
-delta_file="$(mktemp -t occluview-shell-delta-XXXXXX)"
+delta_file="$(mktemp -t johnview-shell-delta-XXXXXX)"
 trap 'rm -f "$delta_file"' EXIT
 git log --no-merges --pretty=format:'%H %ad %s' --date=short \
   "${delta_base}..HEAD" -- "${paths[@]}" > "$delta_file" || true
@@ -155,7 +155,7 @@ if remote.returncode == 0:
 
 report = {
     "schema": 1,
-    "kind": "occluview-shell-pin",
+    "kind": "johnview-shell-pin",
     "revision": revision,
     "tag": tag or None,
     "viewer_revision": os.environ["REPORT_HEAD"],

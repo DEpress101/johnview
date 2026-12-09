@@ -67,15 +67,15 @@ def main():
     require(re.fullmatch(r"[0-9a-f]{40}", args.source_sha), "Expected a complete source SHA.")
 
     primaries = [
-        "OccluView-Windows-Setup.msi",
-        "OccluView-Windows-Portable.zip",
-        "OccluView-Linux.deb",
-        f"OccluView-{args.tag[1:]}-verification.zip",
+        "JohnView-Windows-Setup.msi",
+        "JohnView-Windows-Portable.zip",
+        "JohnView-Linux.deb",
+        f"JohnView-{args.tag[1:]}-verification.zip",
     ]
     release = find_release(args.repo, args.tag)
     if args.assets_dir:
         notes = (args.assets_dir / "release-notes.md").read_text()
-        for name in ["OccluView-macOS-AppleSilicon.dmg", "OccluView-macOS-AppleSilicon.pkg"]:
+        for name in ["JohnView-macOS-AppleSilicon.dmg", "JohnView-macOS-AppleSilicon.pkg"]:
             if (args.assets_dir / name).is_file():
                 primaries.append(name)
         names = ["latest.json", "latest.json.minisig"]
@@ -84,13 +84,13 @@ def main():
         require(all((args.assets_dir / name).is_file() for name in names), "Release files are incomplete.")
         if release:
             validate_source(args.repo, release, args.tag, args.source_sha)
-            release = api(args.repo, f"releases/{release['id']}", "PATCH", {"name": f"OccluView {args.tag}", "body": notes})
+            release = api(args.repo, f"releases/{release['id']}", "PATCH", {"name": f"JohnView {args.tag}", "body": notes})
             for asset in release["assets"]:
                 api(args.repo, f"releases/assets/{asset['id']}", "DELETE")
         else:
             release = api(args.repo, "releases", "POST", {
                 "tag_name": args.tag, "target_commitish": args.source_sha,
-                "name": f"OccluView {args.tag}", "body": notes, "draft": True,
+                "name": f"JohnView {args.tag}", "body": notes, "draft": True,
             })
         validate_source(args.repo, release, args.tag, args.source_sha)
         upload_url = release["upload_url"].split("{", 1)[0]
@@ -108,18 +108,18 @@ def main():
     assets = {asset["name"]: asset for asset in release["assets"]}
     require(len(assets) == len(release["assets"]), "Release asset names are duplicated.")
     if not args.assets_dir:
-        primaries += [name for name in ["OccluView-macOS-AppleSilicon.dmg", "OccluView-macOS-AppleSilicon.pkg"] if name in assets]
+        primaries += [name for name in ["JohnView-macOS-AppleSilicon.dmg", "JohnView-macOS-AppleSilicon.pkg"] if name in assets]
     names = {"latest.json", "latest.json.minisig"}
     for name in primaries:
         names.update([name, name + ".sha256", name + ".minisig"])
     require(set(assets) == names, "Release assets do not match the expected signed packages.")
 
     source = subprocess.check_output([
-        "git", "show", f"{args.source_sha}:crates/occluview-update/src/lib.rs"
+        "git", "show", f"{args.source_sha}:crates/johnview-update/src/lib.rs"
     ], text=True)
     key_match = re.search(r'^pub const UPDATE_PUBKEY: &str = "([^"]+)";', source, re.M)
     require(key_match is not None, "Cannot read the public key compiled into this release.")
-    with tempfile.TemporaryDirectory(prefix="occluview-release-assets-") as directory:
+    with tempfile.TemporaryDirectory(prefix="johnview-release-assets-") as directory:
         folder = Path(directory)
         for name, asset in assets.items():
             path = folder / name

@@ -53,11 +53,11 @@ for documentType in documentTypes {
             let defaultURL = workspace.urlForApplication(toOpen: filenameType)
             if rank == "Default" {
                 guard path(defaultURL) == expectedAppPath else {
-                    fatalError(".\(fileExtension) does not select OccluView as its default handler")
+                    fatalError(".\(fileExtension) does not select JohnView as its default handler")
                 }
             } else {
                 guard isRegistered else {
-                    fatalError(".\(fileExtension) does not list OccluView as an alternate handler")
+                    fatalError(".\(fileExtension) does not list JohnView as an alternate handler")
                 }
             }
 

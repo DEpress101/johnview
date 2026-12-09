@@ -18,9 +18,9 @@ fi
 tag="v$version"
 echo "release-check: reporting local metadata for $tag"
 
-bash scripts/report-shell-pin.sh dist/occluview-shell-revision.json
+bash scripts/report-shell-pin.sh dist/johnview-shell-revision.json
 
 echo
 echo "release-check: metadata report written for $tag"
-echo "  dist/occluview-shell-revision.json  the Explorer shell source and delta"
+echo "  dist/johnview-shell-revision.json  the Explorer shell source and delta"
 echo "Private Align acceptance remains optional and is not part of this report."

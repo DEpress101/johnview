@@ -2555,12 +2555,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-align"
+name = "johnview-align"
 version = "1.2.3"
 dependencies = [
  "glam",
- "occluview-formats",
- "occluview-geometry",
+ "johnview-formats",
+ "johnview-geometry",
  "rayon",
  "serde",
  "serde_json",
@@ -2568,7 +2568,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-app"
+name = "johnview-app"
 version = "1.2.3"
 dependencies = [
  "anyhow",
@@ -2583,16 +2583,16 @@ dependencies = [
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
- "occluview-align",
- "occluview-contact",
- "occluview-core",
- "occluview-formats",
- "occluview-geometry",
- "occluview-i18n",
- "occluview-mesh-edit",
- "occluview-render",
- "occluview-sculpt",
- "occluview-update",
+ "johnview-align",
+ "johnview-contact",
+ "johnview-core",
+ "johnview-formats",
+ "johnview-geometry",
+ "johnview-i18n",
+ "johnview-mesh-edit",
+ "johnview-render",
+ "johnview-sculpt",
+ "johnview-update",
  "pollster 1.0.1",
  "raw-window-handle",
  "rayon",
@@ -2613,50 +2613,50 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-cli"
+name = "johnview-cli"
 version = "1.2.3"
 dependencies = [
  "anyhow",
  "glam",
  "image",
- "occluview-core",
- "occluview-formats",
- "occluview-mesh-edit",
- "occluview-render",
- "occluview-thumbnail",
+ "johnview-core",
+ "johnview-formats",
+ "johnview-mesh-edit",
+ "johnview-render",
+ "johnview-thumbnail",
  "tempfile",
  "tracing-subscriber",
  "windows",
 ]
 
 [[package]]
-name = "occluview-contact"
+name = "johnview-contact"
 version = "1.2.3"
 dependencies = [
  "glam",
- "occluview-geometry",
+ "johnview-geometry",
  "rayon",
 ]
 
 [[package]]
-name = "occluview-core"
+name = "johnview-core"
 version = "1.2.3"
 dependencies = [
  "bytemuck",
  "glam",
- "occluview-geometry",
+ "johnview-geometry",
  "rayon",
  "thiserror 2.0.21",
 ]
 
 [[package]]
-name = "occluview-formats"
+name = "johnview-formats"
 version = "1.2.3"
 dependencies = [
  "glam",
  "image",
- "occluview-core",
- "occluview-geometry",
+ "johnview-core",
+ "johnview-geometry",
  "proptest",
  "rayon",
  "serde",
@@ -2669,14 +2669,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-geometry"
+name = "johnview-geometry"
 version = "1.2.3"
 dependencies = [
  "glam",
 ]
 
 [[package]]
-name = "occluview-i18n"
+name = "johnview-i18n"
 version = "1.2.3"
 dependencies = [
  "fluent-bundle",
@@ -2685,28 +2685,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-mesh-edit"
+name = "johnview-mesh-edit"
 version = "1.2.3"
 dependencies = [
  "earcutr",
  "glam",
  "manifold-csg",
- "occluview-core",
- "occluview-geometry",
+ "johnview-core",
+ "johnview-geometry",
  "thiserror 2.0.21",
 ]
 
 [[package]]
-name = "occluview-render"
+name = "johnview-render"
 version = "1.2.3"
 dependencies = [
  "bytemuck",
  "glam",
  "image",
  "naga",
- "occluview-contact",
- "occluview-core",
- "occluview-geometry",
+ "johnview-contact",
+ "johnview-core",
+ "johnview-geometry",
  "pollster 1.0.1",
  "thiserror 2.0.21",
  "tracing",
@@ -2714,25 +2714,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-sculpt"
+name = "johnview-sculpt"
 version = "1.2.3"
 dependencies = [
  "glam",
- "occluview-geometry",
+ "johnview-geometry",
  "rayon",
 ]
 
 [[package]]
-name = "occluview-shell"
+name = "johnview-shell"
 version = "1.2.3"
 dependencies = [
  "glam",
- "occluview-core",
- "occluview-formats",
- "occluview-geometry",
- "occluview-i18n",
- "occluview-render",
- "occluview-thumbnail",
+ "johnview-core",
+ "johnview-formats",
+ "johnview-geometry",
+ "johnview-i18n",
+ "johnview-render",
+ "johnview-thumbnail",
  "pollster 1.0.1",
  "roxmltree",
  "serde_json",
@@ -2744,13 +2744,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-thumbnail"
+name = "johnview-thumbnail"
 version = "1.2.3"
 dependencies = [
  "glam",
- "occluview-core",
- "occluview-formats",
- "occluview-render",
+ "johnview-core",
+ "johnview-formats",
+ "johnview-render",
  "pollster 1.0.1",
  "sha2 0.11.0",
  "thiserror 2.0.21",
@@ -2758,7 +2758,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "occluview-update"
+name = "johnview-update"
 version = "1.2.3"
 dependencies = [
  "minisign",

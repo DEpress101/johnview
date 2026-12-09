@@ -1,11 +1,11 @@
-# OccluView
+# JohnView
 
 **A fast native Windows workspace for opening, comparing, and editing dental 3D scans.**
 
-[Download for Windows](https://github.com/occlutrace/OccluView/releases/latest) · [All releases](https://github.com/occlutrace/OccluView/releases)
+[Download for Windows](https://github.com/YOUR-GITHUB-USER/johnview/releases/latest) · [All releases](https://github.com/YOUR-GITHUB-USER/johnview/releases)
 
 <p align="center">
-  <img src="assets/occluview-workspace.png" width="100%" alt="OccluView Windows workspace with a dental scan and editing tools">
+  <img src="assets/johnview-workspace.png" width="100%" alt="JohnView Windows workspace with a dental scan and editing tools">
 </p>
 
 ## Work with scans
@@ -34,7 +34,7 @@
 
 <details>
 <summary>Two-scene workflow</summary>
-<p><img src="assets/scenes-demo.gif" width="100%" alt="Working with two independent OccluView scenes"></p>
+<p><img src="assets/scenes-demo.gif" width="100%" alt="Working with two independent JohnView scenes"></p>
 </details>
 
 <details>
@@ -44,8 +44,8 @@
 
 ## Download
 
-- [Windows Installer (.msi)](https://github.com/occlutrace/OccluView/releases/latest/download/OccluView-Windows-Setup.msi) — recommended; installs OccluView and Windows Explorer integration.
-- [Windows Portable (.zip)](https://github.com/occlutrace/OccluView/releases/latest/download/OccluView-Windows-Portable.zip) — run without installing; does not add Explorer integration.
+- [Windows Installer (.msi)](https://github.com/YOUR-GITHUB-USER/johnview/releases/latest/download/JohnView-Windows-Setup.msi) — recommended; installs JohnView and Windows Explorer integration.
+- [Windows Portable (.zip)](https://github.com/YOUR-GITHUB-USER/johnview/releases/latest/download/JohnView-Windows-Portable.zip) — run without installing; does not add Explorer integration.
 
 ## File formats
 
@@ -57,7 +57,7 @@ comparing readings from differently sampled meshes or ambiguous GLB exports.
 
 ## Project
 
-- [Releases and downloads](https://github.com/occlutrace/OccluView/releases)
-- [Report a problem](https://github.com/occlutrace/OccluView/issues)
+- [Releases and downloads](https://github.com/YOUR-GITHUB-USER/johnview/releases)
+- [Report a problem](https://github.com/YOUR-GITHUB-USER/johnview/issues)
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE) — Apache-2.0

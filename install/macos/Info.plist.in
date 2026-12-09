@@ -5,15 +5,15 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleExecutable</key>
-  <string>occluview</string>
+  <string>johnview</string>
   <key>CFBundleIconFile</key>
-  <string>occluview.icns</string>
+  <string>johnview.icns</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.occlutrace.OccluView</string>
+  <string>ai.johnview.JohnView</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>OccluView</string>
+  <string>JohnView</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -59,7 +59,7 @@
       <string>Default</string>
       <key>LSItemContentTypes</key>
       <array>
-        <string>ai.occlutrace.occluview.off</string>
+        <string>ai.johnview.johnview.off</string>
       </array>
     </dict>
   </array>
@@ -71,7 +71,7 @@
       <key>UTTypeDescription</key>
       <string>OFF Mesh</string>
       <key>UTTypeIdentifier</key>
-      <string>ai.occlutrace.occluview.off</string>
+      <string>ai.johnview.johnview.off</string>
       <key>UTTypeTagSpecification</key>
       <dict><key>public.filename-extension</key><array><string>off</string></array></dict>
     </dict>

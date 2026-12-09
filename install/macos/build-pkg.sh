@@ -25,7 +25,7 @@ cargo_target_dir="${CARGO_TARGET_DIR:-$repo_root/target}"
 if [[ "$cargo_target_dir" != /* ]]; then
   cargo_target_dir="$repo_root/$cargo_target_dir"
 fi
-app_bundle="$cargo_target_dir/macos/OccluView.app"
+app_bundle="$cargo_target_dir/macos/JohnView.app"
 if (( build_app )); then
   bash install/macos/build-app.sh
 fi
@@ -37,13 +37,13 @@ fi
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_bundle/Contents/Info.plist")"
 output_dir="$cargo_target_dir/macos"
 mkdir -p "$output_dir"
-output="$output_dir/OccluView-$version-aarch64.pkg"
-temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/occluview-pkg.XXXXXX")"
+output="$output_dir/JohnView-$version-aarch64.pkg"
+temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/johnview-pkg.XXXXXX")"
 trap 'rm -rf "$temp_dir"' EXIT
 package_root="$temp_dir/root"
 component_plist="$temp_dir/components.plist"
 mkdir -p "$package_root/Applications"
-ditto "$app_bundle" "$package_root/Applications/OccluView.app"
+ditto "$app_bundle" "$package_root/Applications/JohnView.app"
 cat > "$component_plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -51,7 +51,7 @@ cat > "$component_plist" <<'PLIST'
 <array>
   <dict>
     <key>RootRelativeBundlePath</key>
-    <string>Applications/OccluView.app</string>
+    <string>Applications/JohnView.app</string>
     <key>BundleIsRelocatable</key>
     <false/>
     <key>BundleIsVersionChecked</key>
@@ -67,10 +67,10 @@ PLIST
 pkgbuild --root "$package_root" \
   --component-plist "$component_plist" \
   --install-location / \
-  --identifier ai.occlutrace.occluview \
+  --identifier ai.johnview.johnview \
   --version "$version" \
   --ownership recommended \
   "$output"
 payload="$(pkgutil --payload-files "$output")"
-printf '%s\n' "$payload" | grep -F 'OccluView.app/Contents/MacOS/occluview'
+printf '%s\n' "$payload" | grep -F 'JohnView.app/Contents/MacOS/johnview'
 printf 'Created unsigned Apple Silicon installer package: %s\n' "$output"

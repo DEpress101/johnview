@@ -13,7 +13,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 function New-SmokeStl {
-    $path = Join-Path $env:TEMP "occluview-preview-smoke.stl"
+    $path = Join-Path $env:TEMP "johnview-preview-smoke.stl"
     $triangles = @(
         @(
             [single]0.0, [single]-0.6, [single]0.8,
@@ -41,7 +41,7 @@ function New-SmokeStl {
         )
     )
     $bytes = New-Object byte[] (84 + (50 * $triangles.Count))
-    $header = [Text.Encoding]::ASCII.GetBytes("occluview preview smoke")
+    $header = [Text.Encoding]::ASCII.GetBytes("johnview preview smoke")
     [Array]::Copy($header, 0, $bytes, 0, $header.Length)
     [BitConverter]::GetBytes([uint32]$triangles.Count).CopyTo($bytes, 80)
 
@@ -63,12 +63,12 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Threading;
 
-public static class OccluViewShellPreviewSmoke
+public static class JohnViewShellPreviewSmoke
 {
     private const uint COINIT_APARTMENTTHREADED = 0x2;
     private const uint CLSCTX_INPROC_SERVER = 0x1;
     private const uint CLSCTX_LOCAL_SERVER = 0x4;
-    private const string PreviewChildClass = "OccluViewPreviewPane";
+    private const string PreviewChildClass = "JohnViewPreviewPane";
     private const int WM_RBUTTONDOWN = 0x0204;
     private const int WM_RBUTTONUP = 0x0205;
     private const int WM_MOUSEMOVE = 0x0200;
@@ -469,7 +469,7 @@ public static class OccluViewShellPreviewSmoke
 
             try
             {
-                parent = CreateWindowExW(0, "Static", "OccluViewPreviewSurrogateSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                parent = CreateWindowExW(0, "Static", "JohnViewPreviewSurrogateSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
                 if (parent == IntPtr.Zero)
                 {
                     throw new InvalidOperationException("CreateWindowExW failed for Prevhost smoke parent window.");
@@ -602,7 +602,7 @@ public static class OccluViewShellPreviewSmoke
 
             try
             {
-                parent = CreateWindowExW(0, "Static", "OccluViewPreviewSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                parent = CreateWindowExW(0, "Static", "JohnViewPreviewSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
                 if (parent == IntPtr.Zero)
                 {
                     throw new InvalidOperationException("CreateWindowExW failed for preview smoke host parent window.");
@@ -819,7 +819,7 @@ public static class OccluViewShellPreviewSmoke
 
             try
             {
-                parent = CreateWindowExW(0, "Static", "OccluViewPreviewSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                parent = CreateWindowExW(0, "Static", "JohnViewPreviewSmoke", WS_POPUP | WS_VISIBLE, 0, 0, width, height, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
                 if (parent == IntPtr.Zero)
                 {
                     throw new InvalidOperationException("CreateWindowExW failed for preview smoke host parent window.");
@@ -1358,7 +1358,7 @@ if ($HoldOpenSeconds -lt 0) {
     throw "HoldOpenSeconds must not be negative."
 }
 
-$prevhostFileResult = [OccluViewShellPreviewSmoke]::ProbePrevhost(
+$prevhostFileResult = [JohnViewShellPreviewSmoke]::ProbePrevhost(
     $PreviewClsid,
     $SamplePath,
     $Width,
@@ -1366,7 +1366,7 @@ $prevhostFileResult = [OccluViewShellPreviewSmoke]::ProbePrevhost(
 )
 Write-Host "Prevhost file preview smoke: [$prevhostFileResult]"
 
-$prevhostStreamResult = [OccluViewShellPreviewSmoke]::ProbePrevhostStream(
+$prevhostStreamResult = [JohnViewShellPreviewSmoke]::ProbePrevhostStream(
     $PreviewClsid,
     $SamplePath,
     $Width,
@@ -1374,7 +1374,7 @@ $prevhostStreamResult = [OccluViewShellPreviewSmoke]::ProbePrevhostStream(
 )
 Write-Host "Prevhost stream preview smoke: [$prevhostStreamResult]"
 
-$fileResult = [OccluViewShellPreviewSmoke]::Probe(
+$fileResult = [JohnViewShellPreviewSmoke]::Probe(
     $PreviewClsid,
     $SamplePath,
     $Width,
@@ -1385,7 +1385,7 @@ $fileResult = [OccluViewShellPreviewSmoke]::Probe(
     ($HoldOpenSeconds * 1000)
 )
 
-$streamResult = [OccluViewShellPreviewSmoke]::Probe(
+$streamResult = [JohnViewShellPreviewSmoke]::Probe(
     $PreviewClsid,
     $SamplePath,
     $Width,
@@ -1396,7 +1396,7 @@ $streamResult = [OccluViewShellPreviewSmoke]::Probe(
     0
 )
 
-$itemResult = [OccluViewShellPreviewSmoke]::ProbeFromItem(
+$itemResult = [JohnViewShellPreviewSmoke]::ProbeFromItem(
     $PreviewClsid,
     $SamplePath,
     $Width,

@@ -1,0 +1,27 @@
+# johnview-thumbnail — platform-neutral thumbnail loading and rendering.
+[package]
+name = "johnview-thumbnail"
+description = "Platform-neutral JohnView thumbnail loading, rendering, and fallback pipeline."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+johnview-core    = { workspace = true }
+johnview-formats = { workspace = true }
+johnview-render  = { workspace = true }
+tracing           = { workspace = true }
+thiserror         = { workspace = true }
+pollster          = { workspace = true }
+glam              = { workspace = true }
+sha2              = { workspace = true }
+
+[dev-dependencies]
+johnview-core = { workspace = true, features = ["test-support"] }

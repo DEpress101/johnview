@@ -1,4 +1,4 @@
-OccluView Shell Diagnostics
+JohnView Shell Diagnostics
 
 This non-release package is for developer support, not a normal installer.
 
@@ -7,6 +7,6 @@ This non-release package is for developer support, not a normal installer.
 3. Run Collect-PreviewDiagnostics.ps1 -DestinationDirectory "$env:USERPROFILE\Desktop".
 
 The collected archive contains fixed diagnostic JSONL fields plus a narrow snapshot of
-OccluView's own Shell registration entries. It contains no source mesh/path, file name,
+JohnView's own Shell registration entries. It contains no source mesh/path, file name,
 raw error text, scan content, GPU driver details, or automatic dumps.
 No dumps are collected automatically.

@@ -33,7 +33,7 @@ if [[ ! -d "$seeds" ]]; then
 fi
 mkdir -p "$corpus"
 
-cargo "+${OCCLUVIEW_FUZZ_TOOLCHAIN:-nightly}" fuzz run "$target" "$corpus" "$seeds" -- \
+cargo "+${JOHNVIEW_FUZZ_TOOLCHAIN:-nightly}" fuzz run "$target" "$corpus" "$seeds" -- \
   "-max_total_time=$seconds" \
   "-max_len=$max_len" \
   "-dict=$dictionary"

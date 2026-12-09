@@ -15,7 +15,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
 function New-SmokeStl {
     param([Parameter(Mandatory = $true)][string]$Directory)
 
-    $path = Join-Path $Directory "occluview-thumbnail-smoke.stl"
+    $path = Join-Path $Directory "johnview-thumbnail-smoke.stl"
     $vertices = @(
         @(-1.0, -1.0, -1.0),
         @(1.0, -1.0, -1.0),
@@ -41,7 +41,7 @@ function New-SmokeStl {
         @(@(-1.0, 0.0, 0.0), @(3, 4, 7))
     )
 
-    $header = [Text.Encoding]::ASCII.GetBytes("OccluView cube STL")
+    $header = [Text.Encoding]::ASCII.GetBytes("JohnView cube STL")
     $array = New-Object byte[] 84
     [Array]::Copy($header, 0, $array, 0, $header.Length)
     [BitConverter]::GetBytes([uint32]$triangles.Count).CopyTo($array, 80)
@@ -69,7 +69,7 @@ function New-SmokeStl {
 function New-TruncatedStl {
     param([Parameter(Mandatory = $true)][string]$Directory)
 
-    $path = Join-Path $Directory "occluview-thumbnail-truncated.stl"
+    $path = Join-Path $Directory "johnview-thumbnail-truncated.stl"
     $bytes = [IO.File]::ReadAllBytes((New-SmokeStl -Directory $Directory))
     $truncatedLength = 128
     if ($bytes.Length -lt $truncatedLength) {
@@ -86,7 +86,7 @@ function New-GarbageStl {
 
     # Deterministic non-STL bytes under an .stl name: a recognized extension
     # with unparseable content, distinct from the truncated fixture.
-    $path = Join-Path $Directory "occluview-thumbnail-garbage.stl"
+    $path = Join-Path $Directory "johnview-thumbnail-garbage.stl"
     $bytes = New-Object byte[] 256
     for ($i = 0; $i -lt $bytes.Length; $i++) {
         $bytes[$i] = [byte]((($i * 73) + 41) % 251)
@@ -98,7 +98,7 @@ function New-GarbageStl {
 function New-SmokePly {
     param([Parameter(Mandatory = $true)][string]$Directory)
 
-    $path = Join-Path $Directory "occluview-thumbnail-smoke.ply"
+    $path = Join-Path $Directory "johnview-thumbnail-smoke.ply"
     $contents = @'
 ply
 format ascii 1.0
@@ -140,9 +140,9 @@ end_header
 function New-SmokeObj {
     param([Parameter(Mandatory = $true)][string]$Directory)
 
-    $path = Join-Path $Directory "occluview-thumbnail-smoke.obj"
+    $path = Join-Path $Directory "johnview-thumbnail-smoke.obj"
     $contents = @'
-# OccluView thumbnail smoke OBJ
+# JohnView thumbnail smoke OBJ
 v -1.2 -0.8 -0.2 255 216 160
 v 1.0 -0.7 -0.4 232 190 128
 v 1.2 0.8 -0.1 210 168 104
@@ -162,7 +162,7 @@ f 1 3 2
 function New-NoisyObj {
     param(
         [Parameter(Mandatory = $true)][string]$Directory,
-        [string]$Name = "occluview-thumbnail-noisy.obj",
+        [string]$Name = "johnview-thumbnail-noisy.obj",
         [int]$MinimumBytes = 819200
     )
 
@@ -212,7 +212,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 
-public static class OccluViewShellThumbnailSmoke
+public static class JohnViewShellThumbnailSmoke
 {
     [StructLayout(LayoutKind.Sequential)]
     public struct SIZE
@@ -1025,12 +1025,12 @@ function Assert-ThumbnailPair {
         [Parameter(Mandatory = $true)][int]$Size
     )
 
-    $direct = [OccluViewShellThumbnailSmoke]::ProbeDirect($thumbnailProviderClsid, $Path, $Size)
-    $stream = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $Path, $Size)
-    $streamOffset = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStreamAtOffset($thumbnailProviderClsid, $Path, $Size, 17)
-    $item = [OccluViewShellThumbnailSmoke]::ProbeDirectFromItem($thumbnailProviderClsid, $Path, $Size)
-    $shell = [OccluViewShellThumbnailSmoke]::ProbeShell($Path, $Size)
-    $shellWarm = [OccluViewShellThumbnailSmoke]::ProbeShell($Path, $Size)
+    $direct = [JohnViewShellThumbnailSmoke]::ProbeDirect($thumbnailProviderClsid, $Path, $Size)
+    $stream = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $Path, $Size)
+    $streamOffset = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStreamAtOffset($thumbnailProviderClsid, $Path, $Size, 17)
+    $item = [JohnViewShellThumbnailSmoke]::ProbeDirectFromItem($thumbnailProviderClsid, $Path, $Size)
+    $shell = [JohnViewShellThumbnailSmoke]::ProbeShell($Path, $Size)
+    $shellWarm = [JohnViewShellThumbnailSmoke]::ProbeShell($Path, $Size)
 
     Assert-ThumbnailLooksReal -Probe $direct -Label "$Label direct provider"
     Assert-ThumbnailLooksReal -Probe $stream -Label "$Label stream provider"
@@ -1040,10 +1040,10 @@ function Assert-ThumbnailPair {
     Assert-ThumbnailLooksReal -Probe $shellWarm -Label "$Label warm shell path"
 
     if ($Size -ge 96) {
-        $streamDistance = [OccluViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $stream.Hash)
-        $streamOffsetDistance = [OccluViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $streamOffset.Hash)
-        $itemDistance = [OccluViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $item.Hash)
-        $distance = [OccluViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $shell.Hash)
+        $streamDistance = [JohnViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $stream.Hash)
+        $streamOffsetDistance = [JohnViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $streamOffset.Hash)
+        $itemDistance = [JohnViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $item.Hash)
+        $distance = [JohnViewShellThumbnailSmoke]::HammingDistance($direct.Hash, $shell.Hash)
         $maximumDistance = if ($Size -ge 256) { 14 } else { 18 }
         if ($streamDistance -gt $maximumDistance) {
             throw "Thumbnail stream path drifted for $Label at ${Size}px. Direct=$($direct.Summary()) Stream=$($stream.Summary()) Hamming=$streamDistance max=$maximumDistance"
@@ -1057,7 +1057,7 @@ function Assert-ThumbnailPair {
         if ($distance -gt $maximumDistance) {
             throw "Thumbnail shell path drifted for $Label at ${Size}px. Direct=$($direct.Summary()) Shell=$($shell.Summary()) Hamming=$distance max=$maximumDistance"
         }
-        $warmDistance = [OccluViewShellThumbnailSmoke]::HammingDistance($shell.Hash, $shellWarm.Hash)
+        $warmDistance = [JohnViewShellThumbnailSmoke]::HammingDistance($shell.Hash, $shellWarm.Hash)
         if ($warmDistance -gt 6) {
             throw "Warm shell thumbnail drifted for $Label at ${Size}px. Cold=$($shell.Summary()) Warm=$($shellWarm.Summary()) Hamming=$warmDistance"
         }
@@ -1080,10 +1080,10 @@ function Assert-TruncatedStreamFallsBackToPlaceholder {
     # yield the SAME placeholder art.
     $truncated = New-TruncatedStl -Directory $Directory
     $garbage = New-GarbageStl -Directory $Directory
-    $first = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $truncated, $Size)
-    $second = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $truncated, $Size)
-    $other = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $garbage, $Size)
-    $healthy = [OccluViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, (New-SmokeStl -Directory $Directory), $Size)
+    $first = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $truncated, $Size)
+    $second = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $truncated, $Size)
+    $other = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, $garbage, $Size)
+    $healthy = [JohnViewShellThumbnailSmoke]::ProbeDirectFromStream($thumbnailProviderClsid, (New-SmokeStl -Directory $Directory), $Size)
 
     if ($first.VisiblePixels -le 0) {
         throw "Corrupt stream produced an empty thumbnail instead of a placeholder. Actual=$($first.Summary())"
@@ -1134,14 +1134,14 @@ function New-SmokeCases {
 function Assert-MixedFolderBurst {
     param([Parameter(Mandatory = $true)][string]$Directory)
 
-    $burstDirectory = Join-Path $Directory "occluview-thumbnail-mixed"
+    $burstDirectory = Join-Path $Directory "johnview-thumbnail-mixed"
     New-Item -ItemType Directory -Path $burstDirectory -Force | Out-Null
 
     $sources = @(
         New-SmokeStl -Directory $burstDirectory
         New-SmokePly -Directory $burstDirectory
         New-SmokeObj -Directory $burstDirectory
-        New-NoisyObj -Directory $burstDirectory -Name "occluview-thumbnail-noisy-800kb.obj"
+        New-NoisyObj -Directory $burstDirectory -Name "johnview-thumbnail-noisy-800kb.obj"
     )
 
     $requests = New-Object System.Collections.Generic.List[object]
@@ -1191,7 +1191,7 @@ function Assert-MixedFolderBurst {
     $burstSizes = @(96, 256)
     foreach ($size in $burstSizes) {
         $sw = [Diagnostics.Stopwatch]::StartNew()
-        $results = [OccluViewShellThumbnailSmoke]::ProbeShellBurstBestEffort($allPaths, $size)
+        $results = [JohnViewShellThumbnailSmoke]::ProbeShellBurstBestEffort($allPaths, $size)
         $sw.Stop()
 
         if ($results.Length -ne $requests.Count) {
@@ -1203,7 +1203,7 @@ function Assert-MixedFolderBurst {
             $result = $results[$i]
             if ($request.Is3d -and $result.Route -like "shell-miss:*") {
                 try {
-                    $retry = [OccluViewShellThumbnailSmoke]::ProbeShellForced($request.Path, $size)
+                    $retry = [JohnViewShellThumbnailSmoke]::ProbeShellForced($request.Path, $size)
                 } catch {
                     throw "Mixed folder shell thumbnail failed for ${size}px $([IO.Path]::GetFileName($request.Path)) and did not recover through forced shell extraction. First=$($result.Summary()) Retry=$($_.Exception.GetType().Name): $($_.Exception.Message)"
                 }
@@ -1230,7 +1230,7 @@ function Assert-MixedFolderBurst {
 $tempDirectory = $null
 try {
     if ([string]::IsNullOrWhiteSpace($SamplePath)) {
-        $tempDirectory = Join-Path $env:TEMP ("occluview-thumbnail-smoke-" + [guid]::NewGuid().ToString("N"))
+        $tempDirectory = Join-Path $env:TEMP ("johnview-thumbnail-smoke-" + [guid]::NewGuid().ToString("N"))
         New-Item -ItemType Directory -Path $tempDirectory -Force | Out-Null
         $cases = New-SmokeCases -Directory $tempDirectory -RequestedSizes $Sizes
     } else {

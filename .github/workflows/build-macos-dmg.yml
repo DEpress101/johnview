@@ -1,0 +1,66 @@
+name: Build JohnView macOS DMG
+
+# Builds the Apple Silicon JohnView.app and .dmg on a free GitHub macOS runner.
+#
+# Trigger it from the Actions tab: "Build JohnView macOS DMG" > Run workflow.
+# The finished disk image is attached to the run as the artifact
+# "johnview-macos-dmg".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: build app and dmg (Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v4
+
+      - name: Require a native Apple Silicon runner
+        run: test "$(uname -m)" = "arm64"
+
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.98.0"
+
+      - name: Cache the Cargo build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Show the toolchain versions
+        run: |
+          sw_vers
+          cmake --version
+          cargo --version
+
+      - name: Build the app and CLI
+        run: bash install/macos/build-app.sh
+
+      - name: Build the disk image
+        run: bash install/macos/build-dmg.sh --no-build
+
+      - name: Check the bundle
+        run: |
+          app="target/macos/JohnView.app"
+          test -x "$app/Contents/MacOS/johnview"
+          test -x "$app/Contents/Helpers/johnview-cli"
+          lipo -archs "$app/Contents/MacOS/johnview" | grep -Fx arm64
+          "$app/Contents/MacOS/johnview" --version
+          dmg="$(find target/macos -maxdepth 1 -type f -name 'OccluView-*-aarch64.dmg' -print -quit)"
+          test -n "$dmg"
+          hdiutil verify "$dmg"
+          shasum -a 256 "$dmg" | tee "$dmg.sha256"
+
+      - name: Upload the disk image
+        uses: actions/upload-artifact@v4
+        with:
+          name: johnview-macos-dmg
+          path: |
+            target/macos/*.dmg
+            target/macos/*.sha256
+          if-no-files-found: error

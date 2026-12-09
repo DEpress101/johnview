@@ -25,7 +25,7 @@ cargo_target_dir="${CARGO_TARGET_DIR:-$repo_root/target}"
 if [[ "$cargo_target_dir" != /* ]]; then
   cargo_target_dir="$repo_root/$cargo_target_dir"
 fi
-app_bundle="$cargo_target_dir/macos/OccluView.app"
+app_bundle="$cargo_target_dir/macos/JohnView.app"
 if (( build_app )); then
   bash install/macos/build-app.sh
 fi
@@ -39,9 +39,9 @@ output_dir="$cargo_target_dir/macos"
 mkdir -p "$output_dir"
 staging="$(mktemp -d "$output_dir/.dmg-staging.XXXXXX")"
 trap 'rm -rf "$staging"' EXIT
-ditto "$app_bundle" "$staging/OccluView.app"
+ditto "$app_bundle" "$staging/JohnView.app"
 ln -s /Applications "$staging/Applications"
-output="$output_dir/OccluView-$version-aarch64.dmg"
-hdiutil create -volname "OccluView" -srcfolder "$staging" \
+output="$output_dir/JohnView-$version-aarch64.dmg"
+hdiutil create -volname "JohnView" -srcfolder "$staging" \
   -ov -format UDZO "$output" >/dev/null
 printf 'Created unsigned Apple Silicon disk image: %s\n' "$output"

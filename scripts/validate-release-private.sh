@@ -3,21 +3,21 @@
 # corpus. This script is deliberately not called by release-check or CI.
 #
 # Usage:
-#   OCCLUVIEW_PRIVATE_MANIFEST=/private/acceptance.json \
-#   OCCLUVIEW_PRIVATE_CORPUS=/private/corpus \
+#   JOHNVIEW_PRIVATE_MANIFEST=/private/acceptance.json \
+#   JOHNVIEW_PRIVATE_CORPUS=/private/corpus \
 #     scripts/validate-release-private.sh
 #
 # The manifest contract is documented in
-# crates/occluview-align/tests/private-acceptance.md.
+# crates/johnview-align/tests/private-acceptance.md.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd -P)"
 cd "$repo_root"
 
-manifest_input="${OCCLUVIEW_PRIVATE_MANIFEST:-}"
-corpus_input="${OCCLUVIEW_PRIVATE_CORPUS:-}"
+manifest_input="${JOHNVIEW_PRIVATE_MANIFEST:-}"
+corpus_input="${JOHNVIEW_PRIVATE_CORPUS:-}"
 if [[ -z "$manifest_input" || -z "$corpus_input" ]]; then
-  echo "private acceptance requires OCCLUVIEW_PRIVATE_MANIFEST and OCCLUVIEW_PRIVATE_CORPUS" >&2
+  echo "private acceptance requires JOHNVIEW_PRIVATE_MANIFEST and JOHNVIEW_PRIVATE_CORPUS" >&2
   exit 2
 fi
 if [[ ! -f "$manifest_input" ]]; then
@@ -38,22 +38,22 @@ corpus="$(realpath -e -- "$corpus_input" 2>/dev/null)" || {
   exit 2
 }
 
-target="crates/occluview-align/tests/private_acceptance.rs"
+target="crates/johnview-align/tests/private_acceptance.rs"
 if [[ ! -f "$target" ]]; then
   echo "private acceptance test target is missing" >&2
   exit 2
 fi
 
-profile="${OCCLUVIEW_PRIVATE_PROFILE:-debug}"
+profile="${JOHNVIEW_PRIVATE_PROFILE:-debug}"
 case "$profile" in
   debug|release) ;;
   *)
-    echo "OCCLUVIEW_PRIVATE_PROFILE must be debug or release" >&2
+    echo "JOHNVIEW_PRIVATE_PROFILE must be debug or release" >&2
     exit 2
     ;;
 esac
 
-features="${OCCLUVIEW_PRIVATE_FEATURES:-}"
+features="${JOHNVIEW_PRIVATE_FEATURES:-}"
 feature_args=()
 if [[ -n "$features" ]]; then
   if [[ "$features" != "search-probe" ]]; then
@@ -66,13 +66,13 @@ fi
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 run_stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 revision="$(git rev-parse HEAD)"
-receipt="${OCCLUVIEW_RECEIPT:-dist/private-acceptance-${revision}-${run_stamp}.json}"
+receipt="${JOHNVIEW_RECEIPT:-dist/private-acceptance-${revision}-${run_stamp}.json}"
 if [[ -e "$receipt" ]]; then
   echo "private acceptance receipt path already exists; choose a new path" >&2
   exit 2
 fi
 
-scratch="$(mktemp -d -t occluview-private-acceptance-XXXXXX)"
+scratch="$(mktemp -d -t johnview-private-acceptance-XXXXXX)"
 result_path="$scratch/results.json"
 log_path="$scratch/test.log"
 receipt_tmp=""
@@ -105,7 +105,7 @@ untracked = subprocess.run(
     stdout=subprocess.PIPE,
 ).stdout.split(b"\0")
 digest = hashlib.sha256()
-digest.update(b"occluview-worktree-diff-v2\0")
+digest.update(b"johnview-worktree-diff-v2\0")
 digest.update(len(diff).to_bytes(8, "big"))
 digest.update(diff)
 
@@ -164,16 +164,16 @@ cargo_version="$(cargo --version 2>/dev/null)" || {
   exit 2
 }
 
-cargo_args=(test --locked --no-default-features -p occluview-align)
+cargo_args=(test --locked --no-default-features -p johnview-align)
 if [[ "$profile" == "release" ]]; then
   cargo_args+=(--release)
 fi
 cargo_args+=("${feature_args[@]}" --test private_acceptance private_acceptance_manifest -- --ignored --exact --nocapture --test-threads=1)
 
 status=0
-OCCLUVIEW_PRIVATE_MANIFEST="$manifest" \
-OCCLUVIEW_PRIVATE_CORPUS="$corpus" \
-OCCLUVIEW_PRIVATE_RESULT="$result_path" \
+JOHNVIEW_PRIVATE_MANIFEST="$manifest" \
+JOHNVIEW_PRIVATE_CORPUS="$corpus" \
+JOHNVIEW_PRIVATE_RESULT="$result_path" \
   cargo "${cargo_args[@]}" >"$log_path" 2>&1 || status=$?
 if [[ $status -ne 0 ]]; then
   echo "private acceptance did not complete successfully; no receipt was written" >&2
@@ -311,7 +311,7 @@ def hash_checked_asset(relative):
     return digest.digest()
 
 corpus_digest = hashlib.sha256()
-update_field(corpus_digest, b"occluview-private-acceptance-corpus-v1")
+update_field(corpus_digest, b"johnview-private-acceptance-corpus-v1")
 update_field(corpus_digest, manifest_sha)
 for case in cases:
     case_id = case["id"]
@@ -470,7 +470,7 @@ for planned, observed in zip(cases, actual, strict=True):
 tree_state, tree_digest = os.environ["PRIVATE_TREE"].split(" ", 1)
 receipt = {
     "schema_version": 1,
-    "kind": "occluview-private-align-acceptance",
+    "kind": "johnview-private-align-acceptance",
     "generated_at_utc": os.environ["PRIVATE_FINISHED"],
     "started_at_utc": os.environ["PRIVATE_STARTED"],
     "source": {

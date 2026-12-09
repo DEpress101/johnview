@@ -80,10 +80,10 @@ jobs:
         # Linux lane is where that should surface rather than the Windows
         # runner.
         run: |
-          cargo clippy -p occluview-core -p occluview-mesh-edit -p occluview-formats \
-            -p occluview-render \
+          cargo clippy -p johnview-core -p johnview-mesh-edit -p johnview-formats \
+            -p johnview-render \
             --all-targets --locked --target x86_64-pc-windows-gnu -- -D warnings
-          cargo clippy -p occluview-mesh-edit --all-features --all-targets --locked \
+          cargo clippy -p johnview-mesh-edit --all-features --all-targets --locked \
             --target x86_64-pc-windows-gnu -- -D warnings
 
   windows-preview-package:
@@ -135,12 +135,12 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "14.0"
         run: >
           cargo build --locked --target aarch64-apple-darwin
-          --profile release-unwind -p occluview-app -p occluview-cli
+          --profile release-unwind -p johnview-app -p johnview-cli
       - name: Test the viewer and updater suites on Apple Silicon
         env:
           MACOSX_DEPLOYMENT_TARGET: "14.0"
-          OCCLUVIEW_TEST_STATE_DIR: ${{ runner.temp }}/occluview-app-test-state
-          OCCLUVIEW_REQUIRE_GPU_TESTS: "1"
+          JOHNVIEW_TEST_STATE_DIR: ${{ runner.temp }}/johnview-app-test-state
+          JOHNVIEW_REQUIRE_GPU_TESTS: "1"
         # The whole app suite, not a macOS-only subset, because the Metal
         # backed offscreen tests (contact rendering, adapter policy) are the
         # hardware acceptance that this lane exists to provide, and the
@@ -154,51 +154,51 @@ jobs:
         # assertions are left untouched rather than loosened.
         run: |
           cargo test --locked --target aarch64-apple-darwin --profile release-unwind \
-            -p occluview-app --lib
+            -p johnview-app --lib
           cargo test --locked --target aarch64-apple-darwin --profile release-unwind \
-            -p occluview-update --lib
+            -p johnview-update --lib
       - name: Package and verify unsigned Apple Silicon app, DMG, and PKG
         run: |
           bash install/macos/build-app.sh --no-build
-          app="target/macos/OccluView.app"
-          log="$RUNNER_TEMP/occluview-scene-load.log"
+          app="target/macos/JohnView.app"
+          log="$RUNNER_TEMP/johnview-scene-load.log"
           plist="$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Add :LSEnvironment dict' "$plist"
-          /usr/libexec/PlistBuddy -c "Add :LSEnvironment:OCCLUVIEW_SCENE_LOAD_LOG string $log" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :LSEnvironment:JOHNVIEW_SCENE_LOAD_LOG string $log" "$plist"
           plutil -lint "$plist"
           codesign --force --sign - "$app"
           codesign --verify --deep --strict "$app"
           bash install/macos/build-dmg.sh --no-build
           bash install/macos/build-pkg.sh --no-build
-          dmg="$(find target/macos -maxdepth 1 -type f -name 'OccluView-*-aarch64.dmg' -print -quit)"
-          pkg="$(find target/macos -maxdepth 1 -type f -name 'OccluView-*-aarch64.pkg' -print -quit)"
+          dmg="$(find target/macos -maxdepth 1 -type f -name 'JohnView-*-aarch64.dmg' -print -quit)"
+          pkg="$(find target/macos -maxdepth 1 -type f -name 'JohnView-*-aarch64.pkg' -print -quit)"
           test -n "$dmg" && test -n "$pkg"
           hdiutil verify "$dmg"
-          pkgutil --payload-files "$pkg" | grep -F 'OccluView.app/Contents/MacOS/occluview'
-          lipo -archs target/macos/OccluView.app/Contents/MacOS/occluview | grep -Fx arm64
+          pkgutil --payload-files "$pkg" | grep -F 'JohnView.app/Contents/MacOS/johnview'
+          lipo -archs target/macos/JohnView.app/Contents/MacOS/johnview | grep -Fx arm64
           for notice in LICENSE NOTICE THIRD-PARTY-NOTICES.md THIRD-PARTY-NOTICES-NATIVE.md; do
-            test -s "target/macos/OccluView.app/Contents/Resources/Legal/$notice"
+            test -s "target/macos/JohnView.app/Contents/Resources/Legal/$notice"
           done
           version="$(sed -n '/^\[workspace\.package\]/,/^\[/p' Cargo.toml \
             | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -n1)"
           test -n "$version"
-          target/macos/OccluView.app/Contents/MacOS/occluview --version | grep -F "$version"
-          target/macos/OccluView.app/Contents/Helpers/occluview-cli --version | grep -F "$version"
+          target/macos/JohnView.app/Contents/MacOS/johnview --version | grep -F "$version"
+          target/macos/JohnView.app/Contents/Helpers/johnview-cli --version | grep -F "$version"
       - name: Install package and open a mesh through LaunchServices
         run: |
-          pkg="$(find target/macos -maxdepth 1 -type f -name 'OccluView-*-aarch64.pkg' -print -quit)"
-          log="$RUNNER_TEMP/occluview-scene-load.log"
-          state_dir="$HOME/Library/Application Support/OccluView"
+          pkg="$(find target/macos -maxdepth 1 -type f -name 'JohnView-*-aarch64.pkg' -print -quit)"
+          log="$RUNNER_TEMP/johnview-scene-load.log"
+          state_dir="$HOME/Library/Application Support/JohnView"
           test -n "$pkg"
           test -s "$sample"
           rm -rf "$state_dir"
           test ! -e "$state_dir"
           sudo installer -pkg "$pkg" -target /
-          test -d /Applications/OccluView.app
+          test -d /Applications/JohnView.app
           test ! -e "$log"
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
-            -f -R /Applications/OccluView.app
-          swift install/macos/check-launch-services.swift /Applications/OccluView.app
+            -f -R /Applications/JohnView.app
+          swift install/macos/check-launch-services.swift /Applications/JohnView.app
           open "$sample"
           for attempt in $(seq 1 60); do
             if grep -Fq 'scene load completed' "$log" 2>/dev/null; then
@@ -208,7 +208,7 @@ jobs:
           done
           grep -F 'scene load completed' "$log"
           grep -Eq 'path_count=1([[:space:]]|$)' "$log"
-          app_pid="$(pgrep -x occluview)"
+          app_pid="$(pgrep -x johnview)"
           test -n "$app_pid"
           test "$(printf '%s\n' "$app_pid" | wc -l | tr -d ' ')" -eq 1
           cp "$sample" "$warm_sample"
@@ -222,8 +222,8 @@ jobs:
             sleep 1
           done
           test "$completed_after" -eq "$((completed_before + 1))"
-          test "$(pgrep -x occluview)" = "$app_pid"
-          osascript -e 'tell application "OccluView" to quit' >/dev/null 2>&1 || true
+          test "$(pgrep -x johnview)" = "$app_pid"
+          osascript -e 'tell application "JohnView" to quit' >/dev/null 2>&1 || true
 
   linux-renderer-tests:
     name: test (linux renderer)
@@ -251,21 +251,21 @@ jobs:
           vulkaninfo --summary
       - name: cargo test --workspace
         env:
-          OCCLUVIEW_REQUIRE_GPU_TESTS: "1"
+          JOHNVIEW_REQUIRE_GPU_TESTS: "1"
         run: cargo test --workspace --all-targets --locked --no-fail-fast
       - name: cargo test (shipped feature set)
         # Compile the feature set used by release artifacts without a private key.
         run: |
-          cargo clippy -p occluview-formats \
+          cargo clippy -p johnview-formats \
             --all-features --all-targets --locked -- -D warnings
-          cargo test -p occluview-formats --all-features --locked
-      - name: cargo check and test (occluview-sculpt without default features)
+          cargo test -p johnview-formats --all-features --locked
+      - name: cargo check and test (johnview-sculpt without default features)
         # `parallel` is the crate default, so the single-threaded fairing and
         # remesh paths only compile without it; this lane is what keeps a
         # `cfg(not(feature = "parallel"))` branch from rotting.
         run: |
-          cargo check -p occluview-sculpt --no-default-features --locked
-          cargo test -p occluview-sculpt --no-default-features --locked
+          cargo check -p johnview-sculpt --no-default-features --locked
+          cargo test -p johnview-sculpt --no-default-features --locked
 
   test:
     name: test (windows shell)
@@ -281,7 +281,7 @@ jobs:
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
       - name: cargo test --workspace (WARP required)
         env:
-          OCCLUVIEW_REQUIRE_GPU_TESTS: "1"
+          JOHNVIEW_REQUIRE_GPU_TESTS: "1"
           # Thumbnail tests serialize access to one WARP device while each
           # request keeps its caller's response deadline. Serializing the
           # harness prevents unrelated tests from spending that budget while
@@ -368,10 +368,10 @@ jobs:
           echo "path=$package" >> "$GITHUB_OUTPUT"
       - name: Validate desktop and AppStream metadata
         run: |
-          desktop-file-validate install/linux/ai.occlutrace.OccluView.desktop
-          appstreamcli validate --no-net install/linux/ai.occlutrace.OccluView.metainfo.xml
-          xmllint --noout install/linux/occluview-mime.xml \
-            install/linux/ai.occlutrace.OccluView.metainfo.xml
+          desktop-file-validate install/linux/ai.johnview.JohnView.desktop
+          appstreamcli validate --no-net install/linux/ai.johnview.JohnView.metainfo.xml
+          xmllint --noout install/linux/johnview-mime.xml \
+            install/linux/ai.johnview.JohnView.metainfo.xml
       - name: Validate the package contents
         env:
           DEB: ${{ steps.deb.outputs.path }}

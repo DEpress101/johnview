@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic generator for the OccluView MSI WixUI artwork.
+"""Deterministic generator for the JohnView MSI WixUI artwork.
 
 Produces two 24-bit BMP files consumed by WixUIExtension:
 
@@ -8,8 +8,8 @@ Produces two 24-bit BMP files consumed by WixUIExtension:
 
 Design intent: strict, open-source, lightly stylish. Both images are built
 from the REAL product logo the app itself ships -- the open occlusal ring with
-a red occlusion point (crates/occluview-app/assets/windows/occluview.png, a.k.a.
-assets/occluview-logo.png). We composite that PNG directly (LANCZOS downscale)
+a red occlusion point (crates/johnview-app/assets/windows/johnview.png, a.k.a.
+assets/johnview-logo.png). We composite that PNG directly (LANCZOS downscale)
 rather than re-drawing a mark, so the installer matches the shipped icon.
 
 WiX overlays the standard dialog title/description text in BLACK, so the
@@ -39,7 +39,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Source logo: the exact PNG the desktop app ships (open ring + red point).
 LOGO_SRC = os.path.join(
-    HERE, "..", "..", "crates", "occluview-app", "assets", "windows", "occluview.png"
+    HERE, "..", "..", "crates", "johnview-app", "assets", "windows", "johnview.png"
 )
 
 # Brand palette (strict / open-source, near-white surfaces) ------------------
@@ -170,7 +170,7 @@ def build_banner(logo):
     img.paste(mark, (mx, my))
 
     wm_font = font_bold(22)
-    text = "OccluView"
+    text = "JohnView"
     tb = d.textbbox((0, 0), text, font=wm_font)
     tw, th = tb[2] - tb[0], tb[3] - tb[1]
     gap = 12
@@ -210,7 +210,7 @@ def build_dialog(logo):
 
     # Wordmark beneath the mark.
     wm_font = font_bold(23)
-    text = "OccluView"
+    text = "JohnView"
     tb = d.textbbox((0, 0), text, font=wm_font)
     tx = (SIDEBAR_W - (tb[2] - tb[0])) // 2 - tb[0]
     d.text((tx, 138), text, font=wm_font, fill=WORDMARK)

@@ -83,9 +83,9 @@ jobs:
       contents: read
       actions: read
     env:
-      OCCLUVIEW_SIGN_CERT_SHA1: ${{ secrets.OCCLUVIEW_SIGN_CERT_SHA1 }}
-      OCCLUVIEW_SIGN_PFX_PASSWORD: ${{ secrets.OCCLUVIEW_SIGN_PFX_PASSWORD }}
-      OCCLUVIEW_SIGN_TIMESTAMP_URL: ${{ vars.OCCLUVIEW_SIGN_TIMESTAMP_URL }}
+      JOHNVIEW_SIGN_CERT_SHA1: ${{ secrets.JOHNVIEW_SIGN_CERT_SHA1 }}
+      JOHNVIEW_SIGN_PFX_PASSWORD: ${{ secrets.JOHNVIEW_SIGN_PFX_PASSWORD }}
+      JOHNVIEW_SIGN_TIMESTAMP_URL: ${{ vars.JOHNVIEW_SIGN_TIMESTAMP_URL }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -101,29 +101,29 @@ jobs:
       - name: Prepare optional signing certificate
         shell: pwsh
         env:
-          OCCLUVIEW_SIGN_PFX_BASE64: ${{ secrets.OCCLUVIEW_SIGN_PFX_BASE64 }}
+          JOHNVIEW_SIGN_PFX_BASE64: ${{ secrets.JOHNVIEW_SIGN_PFX_BASE64 }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:OCCLUVIEW_SIGN_PFX_BASE64)) {
+          if ([string]::IsNullOrWhiteSpace($env:JOHNVIEW_SIGN_PFX_BASE64)) {
             Write-Host "No PFX signing certificate configured."
             exit 0
           }
-          $pfxPath = Join-Path $env:RUNNER_TEMP "occluview-signing.pfx"
-          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:OCCLUVIEW_SIGN_PFX_BASE64))
-          if (-not [string]::IsNullOrWhiteSpace($env:OCCLUVIEW_SIGN_CERT_SHA1)) {
-            $certificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($pfxPath, $env:OCCLUVIEW_SIGN_PFX_PASSWORD)
-            $expectedThumbprint = $env:OCCLUVIEW_SIGN_CERT_SHA1.Replace(" ", "").ToUpperInvariant()
+          $pfxPath = Join-Path $env:RUNNER_TEMP "johnview-signing.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:JOHNVIEW_SIGN_PFX_BASE64))
+          if (-not [string]::IsNullOrWhiteSpace($env:JOHNVIEW_SIGN_CERT_SHA1)) {
+            $certificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($pfxPath, $env:JOHNVIEW_SIGN_PFX_PASSWORD)
+            $expectedThumbprint = $env:JOHNVIEW_SIGN_CERT_SHA1.Replace(" ", "").ToUpperInvariant()
             if ($certificate.Thumbprint.Replace(" ", "").ToUpperInvariant() -ne $expectedThumbprint) {
-              throw "The configured Windows PFX does not match OCCLUVIEW_SIGN_CERT_SHA1."
+              throw "The configured Windows PFX does not match JOHNVIEW_SIGN_CERT_SHA1."
             }
           }
-          "OCCLUVIEW_SIGN_PFX_PATH=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "JOHNVIEW_SIGN_PFX_PATH=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build MSI
         shell: pwsh
         env:
-          OCCLUVIEW_WINDOWS_CONFIGURATION: ${{ inputs.windows_configuration }}
+          JOHNVIEW_WINDOWS_CONFIGURATION: ${{ inputs.windows_configuration }}
         run: |
           $configuration = "release"
-          if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and $env:OCCLUVIEW_WINDOWS_CONFIGURATION -eq "diagnostic") {
+          if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and $env:JOHNVIEW_WINDOWS_CONFIGURATION -eq "diagnostic") {
             $configuration = "diagnostic"
           }
           $buildArgs = @{
@@ -141,12 +141,12 @@ jobs:
           $version = $match.Groups[1].Value
           $target = "x86_64-pc-windows-msvc"
           $buildDir = Join-Path $pwd "target\$target\release-unwind"
-          $portableRoot = Join-Path $env:RUNNER_TEMP "OccluView"
-          $portableDir = Join-Path $portableRoot "OccluView"
+          $portableRoot = Join-Path $env:RUNNER_TEMP "JohnView"
+          $portableDir = Join-Path $portableRoot "JohnView"
           Remove-Item $portableRoot -Recurse -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
-          Copy-Item (Join-Path $buildDir "occluview.exe") $portableDir
-          Copy-Item (Join-Path $buildDir "occluview_shell.dll") $portableDir
+          Copy-Item (Join-Path $buildDir "johnview.exe") $portableDir
+          Copy-Item (Join-Path $buildDir "johnview_shell.dll") $portableDir
           Copy-Item ./LICENSE $portableDir
           Copy-Item ./NOTICE $portableDir
           Copy-Item ./THIRD-PARTY-NOTICES.md $portableDir
@@ -154,36 +154,36 @@ jobs:
           Copy-Item ./README.md $portableDir
           New-Item -ItemType Directory -Path "$portableDir/docs" -Force | Out-Null
           Copy-Item ./docs/measurements.md "$portableDir/docs"
-          Compress-Archive -Path $portableDir -DestinationPath "./dist/OccluView-$version-$target-portable.zip" -CompressionLevel Optimal -Force
+          Compress-Archive -Path $portableDir -DestinationPath "./dist/JohnView-$version-$target-portable.zip" -CompressionLevel Optimal -Force
       - name: Verify Authenticode signatures
         if: inputs.windows_configuration != 'diagnostic'
         shell: pwsh
         run: |
-          $pfxPath = $env:OCCLUVIEW_SIGN_PFX_PATH
+          $pfxPath = $env:JOHNVIEW_SIGN_PFX_PATH
           $hasPfx = -not [string]::IsNullOrWhiteSpace($pfxPath) -and (Test-Path $pfxPath)
-          $hasCert = -not [string]::IsNullOrWhiteSpace($env:OCCLUVIEW_SIGN_CERT_SHA1)
+          $hasCert = -not [string]::IsNullOrWhiteSpace($env:JOHNVIEW_SIGN_CERT_SHA1)
           if (-not $hasPfx -and -not $hasCert) {
             Write-Host "No Authenticode certificate configured; the release artifacts remain unsigned."
             exit 0
           }
           $buildDir = Join-Path $pwd "target/x86_64-pc-windows-msvc/release-unwind"
           $artifacts = @(
-            (Join-Path $buildDir "occluview.exe"),
-            (Join-Path $buildDir "occluview_shell.dll"),
+            (Join-Path $buildDir "johnview.exe"),
+            (Join-Path $buildDir "johnview_shell.dll"),
             (Get-ChildItem ./dist -Filter *.msi | Select-Object -First 1).FullName
           )
           foreach ($path in $artifacts) {
             if (-not (Test-Path $path)) { throw "Expected signed artifact missing: $path" }
             $sig = Get-AuthenticodeSignature -FilePath $path
             if ($sig.Status -ne "Valid") { throw "Authenticode signature for $path is $($sig.Status): $($sig.StatusMessage)" }
-            if ($hasCert -and $sig.SignerCertificate.Thumbprint.Replace(" ", "").ToUpperInvariant() -ne $env:OCCLUVIEW_SIGN_CERT_SHA1.Replace(" ", "").ToUpperInvariant()) { throw "Authenticode signer mismatch for $path." }
+            if ($hasCert -and $sig.SignerCertificate.Thumbprint.Replace(" ", "").ToUpperInvariant() -ne $env:JOHNVIEW_SIGN_CERT_SHA1.Replace(" ", "").ToUpperInvariant()) { throw "Authenticode signer mismatch for $path." }
             Write-Host "Authenticode valid: $path ($($sig.SignerCertificate.Subject))"
           }
       - name: Remove release signing certificate
         if: always()
         shell: pwsh
         run: |
-          $pfxPath = $env:OCCLUVIEW_SIGN_PFX_PATH
+          $pfxPath = $env:JOHNVIEW_SIGN_PFX_PATH
           if (-not [string]::IsNullOrWhiteSpace($pfxPath) -and (Test-Path $pfxPath)) {
             Remove-Item -LiteralPath $pfxPath -Force
           }
@@ -195,7 +195,7 @@ jobs:
           # from this tree. The pin is a deliberate exception, so the release
           # records it and the delta behind it instead of leaving it to a
           # comment in a build script.
-          bash scripts/report-shell-pin.sh dist/occluview-shell-revision.json
+          bash scripts/report-shell-pin.sh dist/johnview-shell-revision.json
       - name: Write Windows checksums
         shell: pwsh
         run: |
@@ -211,12 +211,12 @@ jobs:
           # The virtual workspace emits one SBOM beside each member manifest.
           cargo metadata --locked --format-version 1
           cargo cyclonedx --format json --override-filename sbom-windows
-          $sbom = "crates/occluview-app/sbom-windows.json"
+          $sbom = "crates/johnview-app/sbom-windows.json"
           if (-not (Test-Path $sbom)) {
             throw "cargo-cyclonedx produced no SBOM at $sbom."
           }
           $described = (Get-Content $sbom -Raw | ConvertFrom-Json).metadata.component.name
-          if ($described -ne "occluview-app") {
+          if ($described -ne "johnview-app") {
             throw "SBOM describes '$described', not the shipped viewer."
           }
           git diff --exit-code -- Cargo.lock
@@ -224,7 +224,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: occluview-windows-package
+          name: johnview-windows-package
           retention-days: 14
           path: |
             dist/*.msi
@@ -264,7 +264,7 @@ jobs:
           cargo install cargo-cyclonedx --version 0.5.8 --locked
           cargo metadata --locked --format-version 1
           cargo cyclonedx --format json --override-filename sbom-linux
-          sbom=crates/occluview-app/sbom-linux.json
+          sbom=crates/johnview-app/sbom-linux.json
           if [[ ! -f "$sbom" ]]; then
             echo "cargo-cyclonedx produced no SBOM at $sbom." >&2
             exit 1
@@ -272,7 +272,7 @@ jobs:
           python3 - "$sbom" <<'PY'
           import json, sys
           described = json.load(open(sys.argv[1], encoding="utf-8"))["metadata"]["component"]["name"]
-          if described != "occluview-app":
+          if described != "johnview-app":
               raise SystemExit(f"SBOM describes {described!r}, not the shipped viewer.")
           PY
           git diff --exit-code -- Cargo.lock
@@ -280,7 +280,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: occluview-linux-package
+          name: johnview-linux-package
           retention-days: 14
           path: |
             target/deb/*.deb
@@ -311,14 +311,14 @@ jobs:
       - name: Import Developer ID identities when configured
         id: signing
         env:
-          APP_P12: ${{ secrets.OCCLUVIEW_MACOS_APP_P12_BASE64 }}
-          INSTALLER_P12: ${{ secrets.OCCLUVIEW_MACOS_INSTALLER_P12_BASE64 }}
-          P12_PASSWORD: ${{ secrets.OCCLUVIEW_MACOS_P12_PASSWORD }}
-          APP_IDENTITY: ${{ secrets.OCCLUVIEW_MACOS_APP_IDENTITY }}
-          INSTALLER_IDENTITY: ${{ secrets.OCCLUVIEW_MACOS_INSTALLER_IDENTITY }}
-          NOTARY_KEY: ${{ secrets.OCCLUVIEW_NOTARY_KEY_P8_BASE64 }}
-          NOTARY_KEY_ID: ${{ secrets.OCCLUVIEW_NOTARY_KEY_ID }}
-          NOTARY_ISSUER: ${{ secrets.OCCLUVIEW_NOTARY_ISSUER }}
+          APP_P12: ${{ secrets.JOHNVIEW_MACOS_APP_P12_BASE64 }}
+          INSTALLER_P12: ${{ secrets.JOHNVIEW_MACOS_INSTALLER_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.JOHNVIEW_MACOS_P12_PASSWORD }}
+          APP_IDENTITY: ${{ secrets.JOHNVIEW_MACOS_APP_IDENTITY }}
+          INSTALLER_IDENTITY: ${{ secrets.JOHNVIEW_MACOS_INSTALLER_IDENTITY }}
+          NOTARY_KEY: ${{ secrets.JOHNVIEW_NOTARY_KEY_P8_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.JOHNVIEW_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.JOHNVIEW_NOTARY_ISSUER }}
         run: |
           present=0
           for value in "$APP_P12" "$INSTALLER_P12" "$P12_PASSWORD" "$APP_IDENTITY" \
@@ -334,7 +334,7 @@ jobs:
             echo "Apple signing is partly configured ($present of 8 secrets); set all or none." >&2
             exit 1
           fi
-          keychain="$RUNNER_TEMP/occluview-signing.keychain-db"
+          keychain="$RUNNER_TEMP/johnview-signing.keychain-db"
           keychain_password="$(openssl rand -hex 24)"
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
@@ -356,13 +356,13 @@ jobs:
       - name: Package, and sign and notarize when configured
         id: package
         env:
-          OCCLUVIEW_MACOS_APP_IDENTITY: ${{ secrets.OCCLUVIEW_MACOS_APP_IDENTITY }}
-          OCCLUVIEW_MACOS_INSTALLER_IDENTITY: ${{ secrets.OCCLUVIEW_MACOS_INSTALLER_IDENTITY }}
-          OCCLUVIEW_NOTARY_KEY_ID: ${{ secrets.OCCLUVIEW_NOTARY_KEY_ID }}
-          OCCLUVIEW_NOTARY_ISSUER: ${{ secrets.OCCLUVIEW_NOTARY_ISSUER }}
+          JOHNVIEW_MACOS_APP_IDENTITY: ${{ secrets.JOHNVIEW_MACOS_APP_IDENTITY }}
+          JOHNVIEW_MACOS_INSTALLER_IDENTITY: ${{ secrets.JOHNVIEW_MACOS_INSTALLER_IDENTITY }}
+          JOHNVIEW_NOTARY_KEY_ID: ${{ secrets.JOHNVIEW_NOTARY_KEY_ID }}
+          JOHNVIEW_NOTARY_ISSUER: ${{ secrets.JOHNVIEW_NOTARY_ISSUER }}
         run: |
           if [[ "${{ steps.signing.outputs.configured }}" == true ]]; then
-            OCCLUVIEW_NOTARY_KEY_PATH="$RUNNER_TEMP/notary.p8" bash install/macos/sign-and-notarize.sh
+            JOHNVIEW_NOTARY_KEY_PATH="$RUNNER_TEMP/notary.p8" bash install/macos/sign-and-notarize.sh
             echo "notarized=true" >> "$GITHUB_OUTPUT"
           else
             bash install/macos/build-dmg.sh --no-build
@@ -373,24 +373,24 @@ jobs:
         run: |
           version="$(sed -n '/^\[workspace\.package\]/,/^\[/p' Cargo.toml \
             | sed -n 's/^version *= *"\(.*\)"/\1/p' | head -n1)"
-          dmg="target/macos/OccluView-$version-aarch64.dmg"
-          pkg="target/macos/OccluView-$version-aarch64.pkg"
+          dmg="target/macos/JohnView-$version-aarch64.dmg"
+          pkg="target/macos/JohnView-$version-aarch64.pkg"
           hdiutil verify "$dmg"
-          pkgutil --payload-files "$pkg" | grep -F 'OccluView.app/Contents/MacOS/occluview'
-          lipo -archs target/macos/OccluView.app/Contents/MacOS/occluview | grep -Fx arm64
+          pkgutil --payload-files "$pkg" | grep -F 'JohnView.app/Contents/MacOS/johnview'
+          lipo -archs target/macos/JohnView.app/Contents/MacOS/johnview | grep -Fx arm64
           for notice in LICENSE NOTICE THIRD-PARTY-NOTICES.md THIRD-PARTY-NOTICES-NATIVE.md; do
-            test -s "target/macos/OccluView.app/Contents/Resources/Legal/$notice"
+            test -s "target/macos/JohnView.app/Contents/Resources/Legal/$notice"
           done
           (cd target/macos && for file in *.dmg *.pkg; do shasum -a 256 "$file" > "$file.sha256"; done)
       - name: Remove the signing keychain
         if: always()
         run: |
-          security delete-keychain "$RUNNER_TEMP/occluview-signing.keychain-db" 2>/dev/null || true
+          security delete-keychain "$RUNNER_TEMP/johnview-signing.keychain-db" 2>/dev/null || true
           rm -f "$RUNNER_TEMP/notary.p8"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: occluview-macos-package
+          name: johnview-macos-package
           retention-days: 14
           path: |
             target/macos/*.dmg
@@ -429,17 +429,17 @@ jobs:
       - name: Write release notes
         run: |
           {
-            printf '# OccluView %s\n\n' "$RELEASE_TAG"
+            printf '# JohnView %s\n\n' "$RELEASE_TAG"
             printf '%s\n\n' 'A native desktop viewer for dental 3D scans.'
             printf '%s\n\n' 'Supported inputs: STL, PLY, OBJ, GLB, and OFF. Export protected scans to an unencrypted supported format using the source software.'
             printf 'Source SHA: [%s](%s/%s/commit/%s)\n\n' "$RELEASE_SOURCE_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RELEASE_SOURCE_SHA"
             printf '%s\n' '## Downloads'
-            printf '%s\n' '- **OccluView-Windows-Setup.msi** — installs the viewer and Explorer integration.'
-            printf '%s\n' '- **OccluView-Windows-Portable.zip** — runs without installation.'
-            printf '%s\n' '- **OccluView-Linux.deb** — Debian and Ubuntu package.'
+            printf '%s\n' '- **JohnView-Windows-Setup.msi** — installs the viewer and Explorer integration.'
+            printf '%s\n' '- **JohnView-Windows-Portable.zip** — runs without installation.'
+            printf '%s\n' '- **JohnView-Linux.deb** — Debian and Ubuntu package.'
             if [[ "$MACOS_NOTARIZED" == true ]]; then
-              printf '%s\n' '- **OccluView-macOS-AppleSilicon.dmg** — signed, notarized application image.'
-              printf '%s\n' '- **OccluView-macOS-AppleSilicon.pkg** — signed, notarized installer.'
+              printf '%s\n' '- **JohnView-macOS-AppleSilicon.dmg** — signed, notarized application image.'
+              printf '%s\n' '- **JohnView-macOS-AppleSilicon.pkg** — signed, notarized installer.'
             fi
           } > dist/release-notes.md
       - name: Install release signing tools
@@ -480,12 +480,12 @@ jobs:
               sha256sum "$(basename "$destination")" > "$(basename "$destination").sha256"
             )
           }
-          rename_release_asset "$msi" "./dist/OccluView-Windows-Setup.msi"
-          rename_release_asset "$zip" "./dist/OccluView-Windows-Portable.zip"
-          rename_release_asset "$deb" "./dist/OccluView-Linux.deb"
-          msi="./dist/OccluView-Windows-Setup.msi"
-          zip="./dist/OccluView-Windows-Portable.zip"
-          deb="./dist/OccluView-Linux.deb"
+          rename_release_asset "$msi" "./dist/JohnView-Windows-Setup.msi"
+          rename_release_asset "$zip" "./dist/JohnView-Windows-Portable.zip"
+          rename_release_asset "$deb" "./dist/JohnView-Linux.deb"
+          msi="./dist/JohnView-Windows-Setup.msi"
+          zip="./dist/JohnView-Windows-Portable.zip"
+          deb="./dist/JohnView-Linux.deb"
 
           sign_and_hash() {
             local file="$1"
@@ -510,10 +510,10 @@ jobs:
               echo "Missing notarized macOS artifact (dmg='$dmg' pkg='$pkg')." >&2
               exit 1
             fi
-            rename_release_asset "$dmg" "./dist/OccluView-macOS-AppleSilicon.dmg"
-            rename_release_asset "$pkg" "./dist/OccluView-macOS-AppleSilicon.pkg"
-            sign_and_hash "./dist/OccluView-macOS-AppleSilicon.dmg" >/dev/null
-            pkg="./dist/OccluView-macOS-AppleSilicon.pkg"
+            rename_release_asset "$dmg" "./dist/JohnView-macOS-AppleSilicon.dmg"
+            rename_release_asset "$pkg" "./dist/JohnView-macOS-AppleSilicon.pkg"
+            sign_and_hash "./dist/JohnView-macOS-AppleSilicon.dmg" >/dev/null
+            pkg="./dist/JohnView-macOS-AppleSilicon.pkg"
             pkg_sha=$(sign_and_hash "$pkg")
             pkg_name=$(basename "$pkg")
             pkg_sig="$pkg.minisig"
@@ -535,9 +535,9 @@ jobs:
         run: |
           # Verify with the public key compiled into installed copies.
           pubkey=$(sed -n 's/^pub const UPDATE_PUBKEY: &str = "\(.*\)";$/\1/p' \
-            crates/occluview-update/src/lib.rs)
+            crates/johnview-update/src/lib.rs)
           if [[ -z "$pubkey" ]]; then
-            echo "Could not read UPDATE_PUBKEY from crates/occluview-update/src/lib.rs." >&2
+            echo "Could not read UPDATE_PUBKEY from crates/johnview-update/src/lib.rs." >&2
             exit 1
           fi
           for file in dist/latest.json $(find ./dist -type f -name '*.minisig' -not -name 'latest.json.minisig' | sed 's/\.minisig$//'); do
@@ -561,25 +561,25 @@ jobs:
           printf '%s\n' "$release_signing_secret" > "$signing_key"
           unset release_signing_secret
           pubkey=$(sed -n 's/^pub const UPDATE_PUBKEY: &str = "\(.*\)";$/\1/p' \
-            crates/occluview-update/src/lib.rs)
-          bundle_pubkey=$(sed -n '2p' occluview.pub)
+            crates/johnview-update/src/lib.rs)
+          bundle_pubkey=$(sed -n '2p' johnview.pub)
           if [[ -z "$pubkey" || "$bundle_pubkey" != "$pubkey" ]]; then
             echo "The bundled public key differs from the shipped update key." >&2
             exit 1
           fi
-          cp ./occluview.pub ./dist/occluview.pub
+          cp ./johnview.pub ./dist/johnview.pub
           (
             cd ./dist
             shopt -s nullglob
-            material=( *.sha256 *.minisig latest.json sbom-*.json occluview.pub )
+            material=( *.sha256 *.minisig latest.json sbom-*.json johnview.pub )
             if [[ "${#material[@]}" -eq 0 ]]; then
               echo "No verification material was produced." >&2
               exit 1
             fi
-            zip -q "OccluView-${version}-verification.zip" "${material[@]}"
-            sha256sum "OccluView-${version}-verification.zip" > "OccluView-${version}-verification.zip.sha256"
+            zip -q "JohnView-${version}-verification.zip" "${material[@]}"
+            sha256sum "JohnView-${version}-verification.zip" > "JohnView-${version}-verification.zip.sha256"
           )
-          bundle="./dist/OccluView-${version}-verification.zip"
+          bundle="./dist/JohnView-${version}-verification.zip"
           minisign -S -s "$signing_key" -m "$bundle"
           minisign -V -P "$pubkey" -m "$bundle"
       - name: Attest build provenance
@@ -595,7 +595,7 @@ jobs:
             dist/*.zip
             dist/*.deb
             dist/sbom-*.json
-            dist/occluview-shell-revision.json
+            dist/johnview-shell-revision.json
       - name: Attest macOS build provenance
         if: ${{ env.MACOS_NOTARIZED == 'true' }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

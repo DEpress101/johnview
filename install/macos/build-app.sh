@@ -49,14 +49,14 @@ if [[ "$cargo_target_dir" != /* ]]; then
   cargo_target_dir="$repo_root/$cargo_target_dir"
 fi
 profile_dir="$cargo_target_dir/aarch64-apple-darwin/release-unwind"
-app_binary="$profile_dir/occluview"
-cli_binary="$profile_dir/occluview-cli"
-app_bundle="$cargo_target_dir/macos/OccluView.app"
+app_binary="$profile_dir/johnview"
+cli_binary="$profile_dir/johnview-cli"
+app_bundle="$cargo_target_dir/macos/JohnView.app"
 
 if (( build_release )); then
   MACOSX_DEPLOYMENT_TARGET=14.0 cargo build --locked \
     --target aarch64-apple-darwin --profile release-unwind \
-    -p occluview-app -p occluview-cli
+    -p johnview-app -p johnview-cli
 fi
 
 for binary in "$app_binary" "$cli_binary"; do
@@ -70,13 +70,13 @@ rm -rf "$app_bundle"
 contents="$app_bundle/Contents"
 resources="$contents/Resources"
 mkdir -p "$contents/MacOS" "$contents/Helpers" "$resources/Legal"
-install -m 0755 "$app_binary" "$contents/MacOS/occluview"
-install -m 0755 "$cli_binary" "$contents/Helpers/occluview-cli"
+install -m 0755 "$app_binary" "$contents/MacOS/johnview"
+install -m 0755 "$cli_binary" "$contents/Helpers/johnview-cli"
 cp install/macos/README.txt "$resources/README.txt"
 sed "s/@VERSION@/$version/g" install/macos/Info.plist.in > "$contents/Info.plist"
 printf 'APPL????' > "$contents/PkgInfo"
-sips -s format icns install/assets/icons/hicolor/512x512/apps/occluview.png \
-  --out "$resources/occluview.icns" >/dev/null
+sips -s format icns install/assets/icons/hicolor/512x512/apps/johnview.png \
+  --out "$resources/johnview.icns" >/dev/null
 
 for notice in LICENSE NOTICE THIRD-PARTY-NOTICES.md THIRD-PARTY-NOTICES-NATIVE.md; do
   cp "$notice" "$resources/Legal/$notice"
@@ -89,7 +89,7 @@ plutil -lint "$contents/Info.plist"
 # operator to approve an unidentified developer instead. Nested code first:
 # codesign does not re-sign what a bundle contains. sign-and-notarize.sh
 # replaces this signature with the Developer ID one.
-codesign --force --sign - "$contents/Helpers/occluview-cli"
+codesign --force --sign - "$contents/Helpers/johnview-cli"
 codesign --force --sign - "$app_bundle"
 codesign --verify --deep --strict "$app_bundle"
 printf 'Created ad-hoc signed Apple Silicon app bundle: %s\n' "$app_bundle"

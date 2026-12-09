@@ -10,7 +10,7 @@ and a coherent accessor table before `gltf/accessor.rs` does any arithmetic at
 all.
 
 The ordinary mesh seeds were verified by the shipping reader —
-`occluview-cli info` reports 3 vertices and 1 triangle for each. Resource-limit
+`johnview-cli info` reports 3 vertices and 1 triangle for each. Resource-limit
 seeds deliberately claim counts that exceed the import budget and must be
 refused before allocation.
 
