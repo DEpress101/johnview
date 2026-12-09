@@ -44,6 +44,14 @@ jobs:
           cargo --version
 
       - name: Build the app and CLI
+        env:
+          # The runner is Intel, the target is arm64. Without these the C/C++
+          # dependencies (manifold, TBB, ring) compile for x86_64 and the arm64
+          # link fails on missing symbols.
+          MACOSX_DEPLOYMENT_TARGET: "14.0"
+          CFLAGS: "-arch arm64"
+          CXXFLAGS: "-arch arm64"
+          CMAKE_OSX_ARCHITECTURES: arm64
         run: bash install/macos/build-app.sh
 
       - name: Build the disk image
