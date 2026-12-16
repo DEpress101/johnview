@@ -148,9 +148,9 @@ dependencies = [
 
 [[package]]
 name = "glam"
-version = "0.33.12"
+version = "0.34.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37bfe73dc8ec21f54d181e5a60554327ec3f1c600c455a75ccbfc65d2106a6c4"
+checksum = "627003914c6057c9c8f0832ee4f870b5a4f599d0cfa83f4072675114860cd0ff"
 
 [[package]]
 name = "image"
@@ -181,6 +181,48 @@ checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
 dependencies = [
  "getrandom",
  "libc",
+]
+
+[[package]]
+name = "johnview-core"
+version = "1.2.3"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "johnview-geometry",
+ "rayon",
+ "thiserror",
+]
+
+[[package]]
+name = "johnview-formats"
+version = "1.2.3"
+dependencies = [
+ "glam",
+ "image",
+ "johnview-core",
+ "johnview-geometry",
+ "rayon",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tracing",
+ "windows",
+]
+
+[[package]]
+name = "johnview-fuzz"
+version = "0.1.0"
+dependencies = [
+ "johnview-formats",
+ "libfuzzer-sys",
+]
+
+[[package]]
+name = "johnview-geometry"
+version = "1.2.3"
+dependencies = [
+ "glam",
 ]
 
 [[package]]
@@ -232,48 +274,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
-]
-
-[[package]]
-name = "johnview-core"
-version = "1.2.3"
-dependencies = [
- "bytemuck",
- "glam",
- "johnview-geometry",
- "rayon",
- "thiserror",
-]
-
-[[package]]
-name = "johnview-formats"
-version = "1.2.3"
-dependencies = [
- "glam",
- "image",
- "johnview-core",
- "johnview-geometry",
- "rayon",
- "serde",
- "serde_json",
- "thiserror",
- "tracing",
- "windows",
-]
-
-[[package]]
-name = "johnview-fuzz"
-version = "0.1.0"
-dependencies = [
- "libfuzzer-sys",
- "johnview-formats",
-]
-
-[[package]]
-name = "johnview-geometry"
-version = "1.2.3"
-dependencies = [
- "glam",
 ]
 
 [[package]]
